@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
+<head><script>
+(function(){var o=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){var h=this.href||'',n=this.download||'file';
+if(window.AndroidSaver&&/^(blob|data):/.test(h)){fetch(h).then(function(r){return r.blob()}).then(function(b){var f=new FileReader();f.onload=function(){AndroidSaver.save(n,b.type||'application/octet-stream',f.result.split(',')[1])};f.readAsDataURL(b)});return;}
+o.call(this)};})();
+</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#112b42" />
@@ -875,17 +880,9 @@ function renderLogin() {
         <h2 class="card-title">تسجيل دخول</h2>
         <span class="badge b-navy">PWA معاينة</span>
       </div>
-      <div class="field"><label class="lbl">اسم المستخدم</label><input id="lu" class="inp" dir="ltr" value="subcontractor"></div>
-      <div class="field"><label class="lbl">كلمة المرور</label><input id="lp" class="inp" type="password" dir="ltr" value="1234"></div>
+      <div class="field"><label class="lbl">اسم المستخدم</label><input id="lu" class="inp" dir="ltr" value=""></div>
+      <div class="field"><label class="lbl">كلمة المرور</label><input id="lp" class="inp" type="password" dir="ltr" value=""></div>
       <button class="btn-main" type="submit">دخول إلى النظام</button>
-      <div style="background:var(--navy-50);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;color:var(--text-secondary);font-weight:600;">
-        تجربة سريعة للأدوار:
-        <div class="quick-btns">
-          <button type="button" onclick="quickLogin('admin','1234')">Admin</button>
-          <button type="button" onclick="quickLogin('subcontractor','1234')">Subcontractor</button>
-          <button type="button" onclick="quickLogin('viewer','1234')">Viewer</button>
-        </div>
-      </div>
     </form>
   </div>`;
 }
@@ -1177,6 +1174,7 @@ function renderSettings() {
       <div class="row"><span style="color:var(--text-secondary);font-weight:700">آخر مزامنة</span><strong class="ltr">${state.lastSyncAt || 'متصل بالسحابة'}</strong></div>
       <div style="margin-top:9px"><button type="button" class="btn-out btn-danger" onclick="state.user=null;saveState();render()">تسجيل الخروج</button></div>
     </div>
+    <div class="card"><button type="button" class="btn-main" onclick="changePassword()">تغيير كلمة السر</button></div>
     ${renderMyAttendance()}
     ${state.user.role === 'admin' ? renderAdminPanel() : ''}
     <div class="card">
@@ -1289,6 +1287,17 @@ function render() {
   </div>`;
 }
 
+function changePassword() {
+  const me = state.users.find(x => x.u === state.user.u);
+  if (!me) return;
+  const old = prompt('كلمة السر الحالية'); if (old === null) return;
+  if (old !== me.p) { toast('كلمة السر الحالية غير صحيحة', 'err'); return; }
+  const n = prompt('كلمة السر الجديدة (6 خانات على الأقل)'); if (n === null) return;
+  if (n.length < 6) { toast('كلمة السر قصيرة', 'warn'); return; }
+  if (prompt('أعد كتابة كلمة السر الجديدة') !== n) { toast('الكلمتان غير متطابقتين', 'warn'); return; }
+  me.p = n; state.user = me; saveState(); render();
+  toast('تم تغيير كلمة السر', 'ok');
+}
 function quickLogin(u, p) { document.getElementById('lu').value = u; document.getElementById('lp').value = p; }
 function doLogin(e) {
   e.preventDefault();
