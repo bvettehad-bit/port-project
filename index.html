@@ -171,6 +171,37 @@
   .log-item{border:1px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--surface-muted);margin-bottom:8px;font-size:12px;}
   .reset-box{margin-top:14px;border:1.5px solid #fecaca;background:var(--red-50);border-radius:var(--r-md);padding:12px;}
 
+  .cs{direction:ltr;text-align:left;background:#fff;color:#0f2030;border:1px solid #d8e1ea;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;font-family:Arial,Tahoma,sans-serif;}
+  .cs.pdf{width:794px;height:1120px;border:none;border-radius:0;border-top:14px solid #112b42;padding:42px 46px 34px;gap:22px;}
+  .cs-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #112b42;padding-bottom:14px;}
+  .cs-brand{display:flex;align-items:center;gap:12px;min-width:0;}
+  .cs-logo{width:64px;height:64px;object-fit:contain;flex-shrink:0;}
+  .cs-qr{width:72px;height:72px;flex-shrink:0;}
+  .cs h2{margin:0;font-size:19px;color:#112b42;}
+  .cs-head p{margin:4px 0 0;font-size:12px;color:#697d90;font-weight:700;}
+  .cs h3{margin:0 0 -6px;font-size:13px;color:#fff;background:#112b42;padding:7px 12px;border-radius:6px;}
+  .cs-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d8e1ea;border-left:1px solid #d8e1ea;}
+  .cs-cell{border-right:1px solid #d8e1ea;border-bottom:1px solid #d8e1ea;padding:9px 12px;min-width:0;overflow-wrap:anywhere;}
+  .cs-cell span,.cs-signs span{display:block;font-size:11px;color:#697d90;margin-bottom:3px;}
+  .cs-cell b{display:block;font-size:14.5px;text-align:left;}
+  .cs-weights{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px;}
+  .cs-w{border:1px solid #d8e1ea;border-radius:8px;padding:12px 6px;text-align:center;background:#f7f9fc;}
+  .cs-w span{display:block;font-size:11px;color:#697d90;margin-bottom:5px;}
+  .cs-w b{font-size:19px;}
+  .cs-w i{font-style:normal;font-size:11px;margin-left:3px;color:#697d90;}
+  .cs-w.net{background:#ecfdf5;border:2px solid #059669;}
+  .cs-w.net b{color:#047857;font-size:23px;}
+  .cs-checks{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;font-size:12.5px;}
+  .cs-checks div{display:flex;align-items:center;gap:8px;}
+  .cs-checks em{width:18px;height:18px;border:1.5px solid #b8c7d6;border-radius:4px;font-style:normal;font-size:13px;line-height:15px;text-align:center;flex-shrink:0;}
+  .cs-checks .ok em{background:#059669;border-color:#059669;color:#fff;}
+  .cs-opinion{border:1.5px solid #112b42;border-radius:8px;padding:11px 14px;font-size:14px;font-weight:700;}
+  .cs-opinion span{display:block;font-size:11px;color:#697d90;margin-bottom:4px;}
+  .cs-bottom{margin-top:auto;}
+  .cs-signs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:18px;}
+  .cs-signs b{display:block;font-size:14px;border-bottom:1px solid #112b42;padding-bottom:22px;text-align:left;}
+  .cs-bottom p{margin:0;border-top:1px solid #d8e1ea;padding-top:9px;font-size:10.5px;line-height:1.5;color:#697d90;}
+
   @page {
     size: A4 portrait;
     margin: 6mm;
@@ -517,28 +548,128 @@ function openCert(uid) {
   render();
 }
 
+// ---------- الشهادة ----------
+function certFileName(entry) {
+  return `BV_Cert_Card${sanitizeFilePart(entry.card)}_Truck${sanitizeFilePart(entry.truck)}.pdf`;
+}
+
+function certSheetHtml(c, entry) {
+  const unit = c.unit === 'mt' ? 'MT' : 'kg';
+  const val = v => c.unit === 'mt' ? (Number(v) / 1000).toFixed(3) : fmtN(v);
+  const qr = encodeURIComponent(`BV|Card:${entry.card}|Truck:${entry.truck}|Net:${entry.net}kg`);
+  const info = (label, value) => `<div class="cs-cell"><span>${label}</span><b dir="auto">${value}</b></div>`;
+  const weight = (label, value, cls = '') => `<div class="cs-w ${cls}"><span>${label}</span><b>${val(value)}</b><i>${unit}</i></div>`;
+  const checks = [['clean','Internal surface visually clean'],['rust','No rust / corrosion'],['water','No free water inside'],['residual','No residual product'],['foreign','No foreign materials'],['insects','No insects']];
+  return `
+  <div class="cs">
+    <div class="cs-head">
+      <div class="cs-brand">${logoHtml('cs-logo')}<div><h2>BUREAU VERITAS</h2><p>Truck Inspection &amp; Weighbridge Certificate</p></div></div>
+      <img class="cs-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${qr}" alt="" crossorigin="anonymous" onerror="this.style.visibility='hidden'">
+    </div>
+    <div class="cs-grid">
+      ${info('Certificate / Ticket No.', entry.card)}
+      ${info('Date &amp; Time', entry.date)}
+      ${info('Vessel', c.vessel)}
+      ${info('Cargo', c.sheetLabel)}
+      ${info('Truck Number', entry.truck)}
+      ${info('Driver Name', entry.driver)}
+    </div>
+    <h3>Weighbridge Results</h3>
+    <div class="cs-weights">
+      ${weight('Weight Before', entry.wb)}
+      ${weight('Weight After', entry.wa)}
+      ${weight('Net Weight Loaded', entry.net, 'net')}
+    </div>
+    <h3>Truck Inspection</h3>
+    <div class="cs-checks">
+      ${checks.map(([k, t]) => `<div class="${c.checks[k] ? 'ok' : ''}"><em>${c.checks[k] ? '✓' : ''}</em>${t}</div>`).join('')}
+    </div>
+    <div class="cs-opinion"><span>Opinion</span>${c.opinion}</div>
+    <div class="cs-bottom">
+      <div class="cs-signs">
+        <div><span>Inspector</span><b dir="auto">${entry.emp}</b></div>
+        <div><span>Signature &amp; Stamp</span><b>&nbsp;</b></div>
+      </div>
+      <p>Based on our visual inspection only at Aqaba port, Jordan. Information regarding previous cargoes, tank coatings and cleaning methods cannot be guaranteed as accurate by Bureau Veritas.</p>
+    </div>
+  </div>`;
+}
+
+let certPdf = null; // { key, file }
+async function buildCertPdf() {
+  const c = state.certModal;
+  const entry = c && (state.entries[state.activeSheet] || []).find(e => e.uid === c.uid);
+  if (!entry) throw new Error('النقلة غير موجودة');
+  const html = certSheetHtml(c, entry);
+  if (certPdf && certPdf.key === html) return certPdf.file;
+  if (typeof html2pdf === 'undefined') throw new Error('مكتبة PDF لم تُحمّل، تأكد من النت');
+  const box = document.createElement('div');
+  box.innerHTML = html;
+  const el = box.firstElementChild;
+  el.classList.add('pdf');
+  const blob = await html2pdf().set({
+    margin: 0,
+    image: { type: 'jpeg', quality: 0.95 },
+    html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
+    jsPDF: { unit: 'px', format: [794, 1123], hotfixes: ['px_scaling'] }
+  }).from(el).outputPdf('blob');
+  certPdf = { key: html, file: new File([blob], certFileName(entry), { type: 'application/pdf' }) };
+  return certPdf.file;
+}
+
+function saveFile(file) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+async function downloadCertPdf() {
+  try {
+    toast('جاري تجهيز الشهادة...');
+    saveFile(await buildCertPdf());
+  } catch (err) { toast(err.message, 'err'); }
+}
+
+async function shareCertPdf() {
+  let file;
+  try {
+    toast('جاري تجهيز الشهادة...');
+    file = await buildCertPdf();
+  } catch (err) { toast(err.message, 'err'); return; }
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+    } catch (err) {
+      if (err.name === 'NotAllowedError') toast('الملف جاهز — اضغط زر الإرسال مرة ثانية', 'ok');
+      else if (err.name !== 'AbortError') { saveFile(file); toast('تم تنزيل الملف — أرفقه بواتساب', 'warn'); }
+    }
+  } else {
+    saveFile(file);
+    toast('هذا المتصفح لا يدعم المشاركة: تم تنزيل الملف، أرفقه بواتساب', 'warn');
+  }
+}
+
 function renderCertModal() {
   const c = state.certModal;
   if (!c) return '';
   const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === c.uid);
   if (!entry) return '';
-  const factor = c.unit === 'mt' ? 0.001 : 1;
-  const unitLbl = c.unit === 'mt' ? 'MT' : 'kg';
-  const fmtVal = v => c.unit === 'mt' ? (Number(v) * factor).toFixed(3) : fmtN(v);
-  const qrPayload = encodeURIComponent(`BV|Card:${entry.card}|Truck:${entry.truck}|Net:${entry.net}kg`);
-
+  const chk = (k, t) => `<label><input type="checkbox" ${c.checks[k]?'checked':''} onchange="state.certModal.checks.${k}=this.checked;render()"> ${t}</label>`;
   return `
     <div class="modal cert-print-host" onclick="state.certModal=null;render()">
       <div class="cert-modal-box" onclick="event.stopPropagation()">
-        <div class="cert-close-hd" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:rtl">
-          <strong style="color:var(--navy-900)">معاينة شهادة فحص ووزن السيارة</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:rtl">
+          <strong style="color:var(--navy-900)">شهادة فحص ووزن السيارة</strong>
           <button type="button" class="mini-btn" onclick="state.certModal=null;render()">✕ إغلاق</button>
         </div>
-
-        <div class="cert-controls" style="direction:rtl;background:var(--surface-muted);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px">
+        <div style="direction:rtl;background:var(--surface-muted);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px">
           <div class="grid2">
             <div class="field">
-              <label class="lbl">وحدة الوزن في الشهادة</label>
+              <label class="lbl">وحدة الوزن</label>
               <select class="inp" style="min-height:38px;font-size:13px" onchange="state.certModal.unit=this.value;render()">
                 <option value="kg" ${c.unit==='kg'?'selected':''}>كغم (kg)</option>
                 <option value="mt" ${c.unit==='mt'?'selected':''}>طن متري (MT)</option>
@@ -549,85 +680,18 @@ function renderCertModal() {
               <input class="inp" style="min-height:38px;font-size:13px" value="${c.vessel}" oninput="state.certModal.vessel=this.value">
             </div>
           </div>
-          <div class="cert-checks">
-            <label><input type="checkbox" ${c.checks.clean?'checked':''} onchange="state.certModal.checks.clean=this.checked;render()"> Internal surface visually clean</label>
-            <label><input type="checkbox" ${c.checks.rust?'checked':''} onchange="state.certModal.checks.rust=this.checked;render()"> No rust/corrosion</label>
-            <label><input type="checkbox" ${c.checks.water?'checked':''} onchange="state.certModal.checks.water=this.checked;render()"> No free water inside</label>
-            <label><input type="checkbox" ${c.checks.residual?'checked':''} onchange="state.certModal.checks.residual=this.checked;render()"> No residual product</label>
-            <label><input type="checkbox" ${c.checks.foreign?'checked':''} onchange="state.certModal.checks.foreign=this.checked;render()"> No foreign materials</label>
-            <label><input type="checkbox" ${c.checks.insects?'checked':''} onchange="state.certModal.checks.insects=this.checked;render()"> No insects</label>
+          <div class="cert-checks" style="direction:ltr">
+            ${chk('clean','Visually clean')}${chk('rust','No rust')}${chk('water','No free water')}
+            ${chk('residual','No residual')}${chk('foreign','No foreign materials')}${chk('insects','No insects')}
           </div>
         </div>
-
-        <div class="cert-sheet" id="cert-sheet-area">
-          <div class="cert-top">
-            <div>
-              <div style="font-size:19px;font-weight:900;color:#112b42">BUREAU VERITAS</div>
-              <div style="font-size:12.5px;font-weight:700;color:#475569">Tanker Inspection &amp; Weighbridge Certificate</div>
-              <div style="font-size:11.5px;color:#64748b;margin-top:4px">Vessel: <strong>${c.vessel}</strong> • Cargo: <strong>${c.sheetLabel}</strong></div>
-            </div>
-            <div class="cert-brand-qr">
-              ${logoHtml('bv-cert-logo')}
-              <img class="bv-cert-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${qrPayload}" alt="QR" crossorigin="anonymous" onerror="this.style.display='none'">
-            </div>
-          </div>
-
-          <table class="cert-tbl">
-            <tr><th>Truck Number</th><td><strong>${entry.truck}</strong></td></tr>
-            <tr><th>Driver Name</th><td>${entry.driver}</td></tr>
-            <tr><th>Weighbridge Ticket Number</th><td><strong>${entry.card}</strong></td></tr>
-            <tr><th>Weight before</th><td>${fmtVal(entry.wb)} ${unitLbl}</td></tr>
-            <tr><th>Weight after</th><td>${fmtVal(entry.wa)} ${unitLbl}</td></tr>
-            <tr><th>Net Weight Loaded</th><td><strong>${fmtVal(entry.net)} ${unitLbl}</strong></td></tr>
-          </table>
-
-          <div style="font-size:12.5px;font-weight:800;color:#112b42;margin-bottom:4px">Tanker Inspection:</div>
-          <div style="font-size:12px;line-height:1.65">
-            ${c.checks.clean ? '✓' : '☐'} Internal surface visually clean &nbsp;•&nbsp;
-            ${c.checks.rust ? '✓' : '☐'} No rust/corrosion &nbsp;•&nbsp;
-            ${c.checks.water ? '✓' : '☐'} No free water inside<br>
-            ${c.checks.residual ? '✓' : '☐'} No residual product &nbsp;•&nbsp;
-            ${c.checks.foreign ? '✓' : '☐'} No foreign materials &nbsp;•&nbsp;
-            ${c.checks.insects ? '✓' : '☐'} No insects
-          </div>
-
-          <div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border-left:3px solid #112b42;font-size:12px;font-weight:700">
-            Opinion: ${c.opinion}
-          </div>
-
-          <div class="cert-note">
-            Based on our visual inspection only at Aqaba port, Jordan. Information regarding previous cargoes, tank coatings and cleaning methods cannot be guaranteed as accurate by Bureau Veritas.
-            <div style="margin-top:6px;font-weight:700;color:#112b42">Dated on ${c.datedText} — Inspector: ${entry.emp}</div>
-          </div>
-        </div>
-
+        ${certSheetHtml(c, entry)}
         <div class="cert-actions">
-          <button type="button" class="btn-main" style="flex:1;min-width:160px" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
-          <button type="button" class="btn-main wa" style="flex:1;min-width:160px" onclick="openCertWhatsApp()">💬 إرسال الشهادة واتساب</button>
+          <button type="button" class="btn-main wa" style="flex:1;min-width:160px" onclick="shareCertPdf()">💬 إرسال PDF واتساب</button>
+          <button type="button" class="btn-main" style="flex:1;min-width:160px" onclick="downloadCertPdf()">⬇ تنزيل PDF</button>
         </div>
       </div>
     </div>`;
-}
-
-function openCertWhatsApp() {
-  const c = state.certModal;
-  if (!c) return;
-  const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === c.uid);
-  if (!entry) return;
-  const factor = c.unit === 'mt' ? 0.001 : 1;
-  const unitLbl = c.unit === 'mt' ? 'MT' : 'kg';
-  const fmtVal = v => c.unit === 'mt' ? (Number(v) * factor).toFixed(3) : fmtN(v);
-  const fileName = `BV_Cert_Card${sanitizeFilePart(entry.card)}_Truck${sanitizeFilePart(entry.truck)}.pdf`;
-  const waText = [
-    `BV Certificate (${fileName})`,
-    `Vessel: ${c.vessel} | Cargo: ${c.sheetLabel}`,
-    `Ticket: #${entry.card} | Truck: ${entry.truck} | Driver: ${entry.driver}`,
-    `Before: ${fmtVal(entry.wb)} ${unitLbl} | After: ${fmtVal(entry.wa)} ${unitLbl} | Net: ${fmtVal(entry.net)} ${unitLbl}`,
-    `Opinion: ${c.opinion}`
-  ].join('\n');
-
-  window.open('https://wa.me/?text=' + encodeURIComponent(waText), '_blank', 'noopener,noreferrer');
-  toast('تم فتح واتساب — أرفق ملف PDF بعد حفظه', 'ok');
 }
 
 async function compressDataUrl(dataUrl, maxWidth = 1280, quality = 0.72) {
