@@ -285,9 +285,17 @@ const clockNow = () => new Date().toTimeString().slice(0, 8);
 const nowStamp = () => new Date().toLocaleString('en-GB', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit' });
 const makeUid = () => 'T-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
 
+// مهلة للطلب حتى ما تعلق المزامنة للأبد
+async function timedFetch(url, opts = {}) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 60000);
+  try { return await fetch(url, { ...opts, signal: c.signal }); }
+  finally { clearTimeout(t); }
+}
+
 async function postToGas(payload) {
   if (!APPS_SCRIPT_URL) return null;
-  const resp = await fetch(APPS_SCRIPT_URL, {
+  const resp = await timedFetch(APPS_SCRIPT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ ...payload, token: API_TOKEN })
@@ -336,15 +344,7 @@ const defaultState = () => ({
     { key: 'سكر', label: 'سكر', waName: 'Sugar', vessel: '—', cargo: 'سكر', bl: 25000, status: 'تحت التحميل' },
   ],
   entries: {
-    'صويا': [
-      { uid: 'seed-1', id: 1, date: '2026-12-23 06:13 ص', shift: 1, truck: '198282', driver: 'عبد الخالقة', card: '705485', wb: 21980, wa: 66580, fleet: 'private', emp: 'حسين مهران', img: sampleCard('705485', '198282', 21980, 66580), status: 'synced' },
-      { uid: 'seed-2', id: 2, date: '2026-12-23 06:26 ص', shift: 1, truck: '50662', driver: 'عقيل محمد', card: '705480', wb: 20260, wa: 59100, fleet: 'private', emp: 'حسين مهران', img: sampleCard('705480', '50662', 20260, 59100), status: 'synced' },
-      { uid: 'seed-3', id: 3, date: '2026-12-23 09:12 ص', shift: 1, truck: '37735', driver: 'مشعل حسن', card: '705501', wb: 24000, wa: 61160, fleet: 'ettehad', emp: 'محمد عباس', img: sampleCard('705501', '37735', 24000, 61160), status: 'synced' },
-      { uid: 'seed-4', id: 4, date: '2026-12-23 12:11 م', shift: 2, truck: '73360', driver: 'رشاد مجيد', card: '705512', wb: 24040, wa: 53360, fleet: 'private', emp: 'محمد عباس', img: sampleCard('705512', '73360', 24040, 53360), status: 'synced' },
-      { uid: 'seed-5', id: 5, date: '2026-12-24 02:35 م', shift: 2, truck: '46836', driver: 'أنور ناظم', card: '705566', wb: 28080, wa: 62300, fleet: 'ettehad', emp: 'محمد عباس', img: sampleCard('705566', '46836', 28080, 62300), status: 'synced' },
-      { uid: 'seed-6', id: 6, date: '2026-12-25 11:28 ص', shift: 1, truck: '13975', driver: 'علاء عبدالله', card: '706503', wb: 21120, wa: 61320, fleet: 'private', emp: 'محمد عباس', img: sampleCard('706503', '13975', 21120, 61320), status: 'synced' },
-    ],
-    'ذرة': [], 'قمح': [], 'سكر': []
+    'صويا': [], 'ذرة': [], 'قمح': [], 'سكر': []
   }
 });
 
@@ -374,12 +374,20 @@ function loadState() {
     };
   } catch { return defaultState(); }
 }
+// نسخة احتياطية لمرة واحدة قبل أول قراءة من الشيت
+try {
+  const old = localStorage.getItem(STORAGE_KEY);
+  if (old && !localStorage.getItem(STORAGE_KEY + '_backup')) localStorage.setItem(STORAGE_KEY + '_backup', old);
+} catch {}
 const state = loadState();
+state.outbox = state.outbox || [];
 function saveState() {
   try {
     const snap = { ...state, photoModal: null, delModal: null, resetModal: null, waModalSheet: null, certModal: null, draftPhoto: '', lockMsg: '', syncing: false };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
-  } catch {}
+  } catch {
+    toast('ذاكرة المتصفح ممتلئة: النقلات غير المرسلة قد تضيع', 'err');
+  }
 }
 
 function recalc(key) {
@@ -655,64 +663,129 @@ function savePhotoLocally(dataUrl, sheetKey, card, truck) {
   a.remove();
 }
 
-async function runSync() {
-  if (state.syncing || state.offlineSim) {
-    if (state.offlineSim) toast('لا يوجد نت حالياً — النقلات محفوظة بأمان بالطابور', 'warn');
-    return;
+// ---------- المزامنة ----------
+let syncBusy = false, syncAgain = false;
+const localStamp = () => {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+const clean = v => String(v == null ? '' : v).replace(/[<>"'`\\]/g, '');
+function driveImg(url) {
+  const m = String(url || '').match(/^https:\/\/drive\.google\.com\/.*[?&]id=([\w-]+)/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200` : '';
+}
+function uiBusy() {
+  const el = document.activeElement;
+  return (el && ['INPUT','SELECT','TEXTAREA'].includes(el.tagName)) ||
+    !!(state.certModal || state.waModalSheet || state.photoModal || state.delModal || state.resetModal);
+}
+
+async function sendToGas(payload) {
+  const res = await postToGas(payload);
+  if (!res || !res.ok) throw new Error((res && res.error) || 'رد غير صالح من السكربت');
+  return res;
+}
+
+async function pushOutbox() {
+  while (state.outbox.length) {
+    await sendToGas(state.outbox[0]);
+    state.outbox.shift();
+    saveState();
   }
+}
+
+async function pushEntries() {
   const pendings = [];
   for (const [k, arr] of Object.entries(state.entries)) {
-    arr.forEach(e => { if (e.status === 'pending') pendings.push({ k, e }); });
+    arr.forEach(e => { if (e.status === 'pending') pendings.push({ k, uid: e.uid }); });
   }
-  if (!pendings.length) {
-    toast('كل النقلات محدثة ومزامَنة');
+  let firstErr = null;
+  for (const p of pendings) {
+    try {
+    const find = () => state.entries[p.k].find(x => x.uid === p.uid);
+    const e = find();
+    if (!e) continue;
+    const res = await sendToGas({
+      action: 'add_entry',
+      sheet: p.k,
+      emp: e.emp,
+      entry: {
+        date: e.date, shift: e.shift, truck: e.truck, driver: e.driver, card: e.card,
+        wb: e.wb, wa: e.wa, fleet: e.fleet, emp: e.emp,
+        username: (state.user && state.user.u) || '',
+        imageBase64: e.img && e.img.startsWith('data:image/') && !e.img.startsWith('data:image/svg+xml') ? e.img : ''
+      }
+    });
+    const now = find();
+    if (now) {
+      now.status = 'synced';
+      if (res.imageUrl) now.img = driveImg(res.imageUrl) || now.img;
+    }
+    saveState();
+    } catch (err) { firstErr = firstErr || err; }
+  }
+  if (firstErr) throw firstErr;
+}
+
+async function pullFromSheet(only) {
+  const resp = await timedFetch(APPS_SCRIPT_URL + '?action=get_state&token=' + encodeURIComponent(API_TOKEN) + (only ? '&sheet=' + encodeURIComponent(only) : '') + '&t=' + Date.now());
+  const res = await resp.json();
+  if (!res.ok) throw new Error(res.error || 'تعذرت القراءة');
+  // إذا صار حذف أو تعديل أثناء القراءة، نعيد الدورة بدل ما نرجع بيانات قديمة
+  if (state.outbox.length) { syncAgain = true; return false; }
+
+  const before = JSON.stringify([state.sheets, state.entries]);
+  res.sheets.forEach(r => {
+    const s = state.sheets.find(x => x.key === r.key);
+    if (!s) return;
+    if (r.vessel && r.vessel !== '—') s.vessel = clean(r.vessel);
+    if (Number(r.bl) > 0) s.bl = Number(r.bl);
+    if (r.status) s.status = clean(r.status);
+  });
+  Object.keys(res.entries).forEach(k => {
+    const pend = (state.entries[k] || []).filter(e => e.status === 'pending');
+    const rows = res.entries[k].map(e => ({
+      ...e,
+      uid: clean(e.uid), date: clean(e.date), truck: clean(e.truck), driver: clean(e.driver),
+      card: clean(e.card), emp: clean(e.emp), img: driveImg(e.img)
+    }));
+    state.entries[k] = [...rows, ...pend];
+    recalc(k);
+  });
+  return before !== JSON.stringify([state.sheets, state.entries]);
+}
+
+async function runSync(silent = false, only = '') {
+  if (state.offlineSim) {
+    if (!silent) toast('لا يوجد نت حالياً — البيانات محفوظة بالطابور', 'warn');
     return;
   }
-  state.syncing = true; render();
-  let hadErr = false;
-  for (const p of pendings) {
-    state.lockMsg = `قفل شيت "${p.k}" ومزامنة النقلة...`;
-    render();
-    try {
-      const res = await postToGas({
-        action: 'add_entry',
-        sheet: p.k,
-        emp: p.e.emp,
-        username: (state.user && state.user.u) || '',
-        entry: {
-          date: p.e.date,
-          shift: p.e.shift,
-          truck: p.e.truck,
-          driver: p.e.driver,
-          card: p.e.card,
-          wb: p.e.wb,
-          wa: p.e.wa,
-          fleet: p.e.fleet,
-          emp: p.e.emp,
-          username: (state.user && state.user.u) || '',
-          imageBase64: p.e.img && !p.e.img.startsWith('data:image/svg+xml') ? p.e.img : ''
-        }
-      });
-      if (res && res.ok) {
-        p.e.status = 'synced';
-        if (res.id) p.e.id = res.id;
-        if (res.imageUrl) p.e.driveUrl = res.imageUrl;
-      } else {
-        hadErr = true;
-      }
-    } catch {
-      hadErr = true;
-    }
-  }
-  state.lockMsg = ''; state.syncing = false;
-  if (!hadErr) {
+  if (syncBusy) { syncAgain = true; return; }
+  syncBusy = true;
+  state.syncing = true;
+  if (!uiBusy()) render();
+  let changed = false, ok = false;
+  try {
+    do {
+      syncAgain = false;
+      await pushOutbox();
+      await pushEntries();
+      if (await pullFromSheet(only)) changed = true;
+    } while (syncAgain && !state.offlineSim);
+    ok = true;
     state.lastSyncAt = nowStamp();
-    toast('تمت المزامنة مع Google Sheet و Drive بنجاح', 'ok');
-  } else {
-    toast('تعذر إرسال بعض النقلات — بقيت بالطابور للمحاولة لاحقاً', 'warn');
+    if (!silent) toast('تمت المزامنة مع Google Sheet', 'ok');
+  } catch (err) {
+    toast('تعذرت المزامنة: ' + err.message, 'warn');
   }
+  syncBusy = false;
+  state.syncing = false;
   saveState();
-  render();
+  if (!uiBusy() && (changed || !silent || !ok)) render();
+  else {
+    const chip = document.querySelector('.chip.sync');
+    if (chip) { chip.className = 'chip on'; chip.innerHTML = '<span class="dot"></span>متصل'; }
+  }
 }
 
 function roleLabel(role) {
@@ -838,7 +911,7 @@ function renderList() {
       ${[['all',`الكل (${st.count})`],...(pCnt?[['pend',`بالانتظار (${pCnt})`]]:[]),['s1','شفت 1'],['s2','شفت 2'],['et','اتحاد'],['pr','خاص']].map(([k,l])=>`<button type="button" class="pill ${state.filter===k?'active':''}" onclick="state.filter='${k}';render()">${l}</button>`).join('')}
     </div>
     ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;padding:28px">لا توجد نقلات مطابقة في مادة ${state.activeSheet}</div>` :
-    filtered.map(e => `
+    filtered.slice(0, 60).map(e => `
       <div class="entry ${e.status==='pending'?'pending':''}">
         <div class="entry-hd">
           <div style="display:flex;align-items:center;gap:8px">
@@ -864,7 +937,8 @@ function renderList() {
             ${delAllowed ? `<button type="button" class="mini-btn del" onclick="state.delModal='${e.uid}';render()">حذف</button>` : ''}
           </div>
         </div>
-      </div>`).join('')}`;
+      </div>`).join('')}
+    ${filtered.length > 60 ? `<div class="card" style="text-align:center;font-size:12px;color:var(--text-muted)">معروض آخر 60 من ${filtered.length} — استخدم البحث للباقي</div>` : ''}`;
 }
 
 function renderSummary() {
@@ -1048,7 +1122,7 @@ function renderSettings() {
       </div>
       <div class="row">
         <div><div style="font-weight:800">اختبار وضع انقطاع النت</div><div style="font-size:11.5px;color:var(--text-muted)">فعّله وجرّب إضافة نقلة ثم أطفئه</div></div>
-        <button type="button" class="sw ${state.offlineSim?'on':''}" onclick="state.offlineSim=!state.offlineSim;if(!state.offlineSim&&pendingCount())runSync();saveState();render()"><i></i></button>
+        <button type="button" class="sw ${state.offlineSim?'on':''}" onclick="state.offlineSim=!state.offlineSim;saveState();render();if(!state.offlineSim)runSync()"><i></i></button>
       </div>
     </div>
     <div class="card">
@@ -1110,7 +1184,7 @@ function render() {
           <button type="button" class="chip ${state.syncing?'sync':state.offlineSim?'off':'on'}" onclick="state.tab='settings';render()">
             <span class="dot"></span>${state.syncing?'مزامنة...':state.offlineSim?'بدون نت':'متصل'}${pCnt?` (${pCnt})`:''}
           </button>
-          <button type="button" class="icon-btn" title="مزامنة" onclick="runSync()">↻</button>
+          <button type="button" class="icon-btn" title="مزامنة" onclick="runSync(false)">↻</button>
         </div>
       </div>
       <div class="hv-bar">
@@ -1126,7 +1200,7 @@ function render() {
 
     ${state.tab !== 'settings' ? `<div class="sheets-wrap">${visSheets.map(x => {
       const xs = sheetStats(x.key);
-      return `<button type="button" class="sheet-pill ${x.key===s.key?'active':''}" onclick="state.activeSheet='${x.key}';state.formErr='';render()"><span class="sheet-pill-name">${x.label}</span><span class="sheet-pill-vessel">${x.vessel}</span><span class="sheet-pill-sub"><bdi>${xs.count}</bdi> نقلة • <bdi class="ltr">${fmtT(xs.cur)}</bdi> طن</span></button>`;
+      return `<button type="button" class="sheet-pill ${x.key===s.key?'active':''}" onclick="state.activeSheet='${x.key}';state.formErr='';render();runSync(true,'${x.key}')"><span class="sheet-pill-name">${x.label}</span><span class="sheet-pill-vessel">${x.vessel}</span><span class="sheet-pill-sub"><bdi>${xs.count}</bdi> نقلة • <bdi class="ltr">${fmtT(xs.cur)}</bdi> طن</span></button>`;
     }).join('')}</div>` : ''}
 
     <main>
@@ -1161,6 +1235,7 @@ function doLogin(e) {
   saveState();
   toast('أهلاً ' + found.name, 'ok');
   render();
+  runSync(true);
 }
 function pickImg(inp) {
   const f = inp.files && inp.files[0]; if (!f) return;
@@ -1186,7 +1261,7 @@ function submitEntry(e) {
   state.formErr = '';
   const sc = shiftNow();
   state.entries[state.activeSheet].push({
-    uid: makeUid(), id: 0, date: 'الآن ' + clockNow(), shift: sc,
+    uid: makeUid(), id: 0, date: localStamp(), shift: sc,
     truck: state.draftTruck.trim(), driver: state.draftDriver.trim(), card: state.draftCard.trim(),
     wb, wa, fleet: state.draftFleet, emp: state.user.name,
     img: state.draftPhoto, status: 'pending'
@@ -1226,28 +1301,22 @@ async function confirmDel() {
     net: target.net
   } : null;
 
-  if (logRow) state.deletionLog.unshift(logRow);
-  state.entries[state.activeSheet] = (state.entries[state.activeSheet] || []).filter(e => e.uid !== state.delModal);
+  if (!target) { state.delModal = null; render(); return; }
+  if (syncBusy && target.status === 'pending') { toast('انتظر حتى تنتهي المزامنة ثم احذف', 'warn'); return; }
+
+  state.deletionLog.unshift(logRow);
+  state.entries[state.activeSheet] = state.entries[state.activeSheet].filter(e => e.uid !== target.uid);
   recalc(state.activeSheet);
+  state.outbox.push({
+    action: 'delete_entry', opId: makeUid(), sheet: state.activeSheet, entryId: target.id,
+    card: target.card, truck: target.truck, wb: target.wb, wa: target.wa, net: target.net,
+    deletedBy: state.user.name, role: state.user.role
+  });
   state.delModal = null;
   saveState();
   render();
-
-  if (target && !state.offlineSim) {
-    try {
-      await postToGas({
-        action: 'delete_entry',
-        sheet: state.activeSheet,
-        entryId: target.id,
-        card: target.card,
-        truck: target.truck,
-        net: target.net,
-        deletedBy: state.user.name,
-        role: state.user.role
-      });
-    } catch {}
-  }
-  toast('تم الشطب وتوثيق الاسم والوقت في سجل الحذف والشيت', 'ok');
+  toast('تم الشطب', 'ok');
+  runSync(true);
 }
 
 function openResetModal() {
@@ -1261,6 +1330,7 @@ function openResetModal() {
 
 async function confirmResetVessel() {
   if (state.user.role !== 'admin' || !state.resetModal) return;
+  if (syncBusy) { toast('انتظر حتى تنتهي المزامنة', 'warn'); return; }
   const { target, label, reason } = state.resetModal;
   const targets = target === 'ALL' ? ['صويا', 'ذرة', 'قمح', 'سكر'] : [target];
 
@@ -1282,22 +1352,15 @@ async function confirmResetVessel() {
     });
   });
 
+  state.outbox.push({
+    action: 'reset_vessel', targets,
+    deletedBy: state.user.name, role: state.user.role, reason: reason || 'Vessel Reset'
+  });
   state.resetModal = null;
   saveState();
   render();
-
-  if (!state.offlineSim) {
-    try {
-      await postToGas({
-        action: 'reset_vessel',
-        targets,
-        deletedBy: state.user.name,
-        role: state.user.role,
-        reason: reason || 'Vessel Reset'
-      });
-    } catch {}
-  }
-  toast(`تم تصفير ${label} في البرنامج والشيت`, 'ok');
+  toast(`تم تصفير ${label}`, 'ok');
+  runSync(true);
 }
 
 async function saveVessel(e) {
@@ -1306,20 +1369,11 @@ async function saveVessel(e) {
   s.vessel = document.getElementById('v-name').value.trim() || '—';
   s.bl = Number(document.getElementById('v-bl').value) || 0;
   s.status = document.getElementById('v-st').value;
+  state.outbox.push({ action: 'update_vessel', sheet: s.key, vessel: s.vessel, bl: s.bl, status: s.status });
   saveState();
   render();
-  if (!state.offlineSim) {
-    try {
-      await postToGas({
-        action: 'update_vessel',
-        sheet: s.key,
-        vessel: s.vessel,
-        bl: s.bl,
-        status: s.status
-      });
-    } catch {}
-  }
-  toast(`تم تحديث بيانات مادة ${s.label} في البرنامج والشيت`, 'ok');
+  toast(`تم تحديث بيانات مادة ${s.label}`, 'ok');
+  runSync(true);
 }
 function addUser(e) {
   e.preventDefault();
@@ -1387,6 +1441,9 @@ function exportAuditCsv() {
 }
 setInterval(() => { const el = document.getElementById('live-clk'); if (el) el.textContent = clockNow(); }, 1000);
 render();
+runSync(true);
+setInterval(() => { if (!document.hidden) runSync(true, state.activeSheet); }, 30000);
+window.addEventListener('online', () => runSync(true));
 </script>
 </body>
 </html>
