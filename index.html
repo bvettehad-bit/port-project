@@ -1,741 +1,1392 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#112b42" />
-  <title>تحميل الميناء — Bureau Veritas</title>
-  <style>
-    :root { --navy-950:#0a1b2b;--navy-900:#112b42;--navy-800:#193c5b;--navy-700:#24527a; --navy-100:#e5edf4;--navy-50:#f2f6fa; --amber-600:#c26d07;--amber-500:#d97706;--amber-100:#fef3c7;--amber-50:#fffbeb; --teal-700:#0f766e;--teal-600:#0d9488; --green-700:#047857;--green-600:#059669;--green-100:#d1fae5;--green-50:#ecfdf5; --red-700:#b91c1c;--red-600:#dc2626;--red-100:#fee2e2;--red-50:#fef2f2; --surface:#fff;--surface-muted:#f7f9fc;--canvas:#eef2f6; --border:#d8e1ea;--border-strong:#b8c7d6; --text-primary:#0f2030;--text-secondary:#43576b;--text-muted:#697d90; --r-sm:10px;--r-md:14px;--r-lg:18px;--r-xl:22px; }
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-    html,body{margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:#dce3ec;color:var(--text-primary);direction:rtl;min-height:100%;}
-    button,input,select,textarea{font-family:inherit;}
-    .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;}
-    .num{font-variant-numeric:tabular-nums;}
-    .shell{max-width:460px;min-height:100vh;margin:0 auto;background:var(--canvas);position:relative;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(17,43,66,.18);}
-    .hdr{background:linear-gradient(155deg,var(--navy-950),var(--navy-900) 60%,var(--navy-800));color:#fff;padding:12px 14px 14px;position:sticky;top:0;z-index:30;box-shadow:0 4px 16px rgba(10,27,43,.22);}
-    .hdr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
-    .brand{display:flex;align-items:center;gap:10px;min-width:0;}
-    .logo-box{width:42px;height:42px;border-radius:10px;background:#fff;border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:2px;overflow:hidden;}
-    .logo-box img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block;}
-    .brand h1{margin:0;font-size:15.5px;font-weight:800;line-height:1.2;}
-    .brand-sub{font-size:11px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .hdr-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
-    .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;cursor:pointer;white-space:nowrap;}
-    .chip.on{background:rgba(16,185,129,.2);color:#a7f3d0;border-color:rgba(16,185,129,.4);}
-    .chip.off{background:rgba(245,158,11,.24);color:#fde68a;border-color:rgba(245,158,11,.5);}
-    .chip.sync{background:rgba(56,189,248,.22);color:#bae6fd;border-color:rgba(56,189,248,.45);}
-    .chip.wa{background:rgba(37,211,102,.22);color:#bbf7d0;border-color:rgba(37,211,102,.5);}
-    .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
-    .icon-btn{width:33px;height:33px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
-    .hv-bar{margin-top:10px;padding:9px 11px;border-radius:var(--r-md);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .hv-lbl{font-size:10.5px;color:rgba(255,255,255,.72);font-weight:600;display:block;}
-    .hv-val{font-size:13.5px;font-weight:800;color:#fff;}
-    .hv-val.teal{color:#5eead4;}.hv-val.amber{color:#fbbf24;}
-    .sheets-wrap{padding:10px 12px 2px;display:flex;gap:8px;overflow-x:auto;}
-    .sheet-pill{flex:1 0 auto;min-width:96px;border:1.5px solid var(--border);background:#fff;color:var(--text-secondary);border-radius:var(--r-md);padding:8px 11px;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
-    .sheet-pill.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900);}
-    .sheet-pill-name{font-size:14px;font-weight:800;}
-    .sheet-pill-vessel{font-size:10.5px;opacity:.78;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .sheet-pill-sub{font-size:11px;opacity:.88;font-weight:600;}
-    .sheet-pill.active .sheet-pill-sub,.sheet-pill.active .sheet-pill-vessel{color:#fbbf24;opacity:1;}
-    main{flex:1;padding:10px 12px 88px;display:flex;flex-direction:column;gap:11px;}
-    .card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;box-shadow:0 2px 8px rgba(17,43,66,.05);}
-    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
-    .card-title{margin:0;font-size:14.5px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;}
-    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;}
-    .b-navy{background:var(--navy-100);color:var(--navy-900);}
-    .b-teal{background:#ccfbf1;color:var(--teal-700);}
-    .b-amber{background:var(--amber-100);color:var(--amber-600);}
-    .b-green{background:var(--green-100);color:var(--green-700);}
-    .b-red{background:var(--red-100);color:var(--red-700);}
-    .auto-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
-    .auto-box{background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 9px;}
-    .auto-lbl{font-size:10.5px;color:var(--text-muted);font-weight:700;display:block;}
-    .auto-val{font-size:13px;font-weight:800;color:var(--navy-900);}
-    .auto-val.s1{color:var(--teal-700);}.auto-val.s2{color:var(--amber-600);}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-    .field{display:flex;flex-direction:column;gap:4px;}
-    .field.full{grid-column:1/-1;}
-    .lbl{font-size:12px;font-weight:700;color:var(--text-secondary);display:flex;justify-content:space-between;}
-    .inp{width:100%;min-height:46px;padding:8px 11px;border-radius:var(--r-md);border:1.5px solid var(--border-strong);background:#fff;font-size:15px;font-weight:700;color:var(--text-primary);outline:none;}
-    .inp:focus{border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(36,82,122,.14);}
-    .inp.err{border-color:var(--red-600);}
-    .net-box{grid-column:1/-1;border-radius:var(--r-md);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);background:var(--navy-50);}
-    .net-box.valid{background:var(--green-50);border-color:#6ee7b7;}
-    .net-box.bad{background:var(--red-50);border-color:#fca5a5;}
-    .net-val{font-size:19px;font-weight:800;color:var(--navy-900);}
-    .net-box.valid .net-val{color:var(--green-700);}
-    .net-box.bad .net-val{color:var(--red-700);font-size:13px;}
-    .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-    .seg button{min-height:46px;border-radius:var(--r-md);border:2px solid var(--border);background:var(--surface-muted);color:var(--text-secondary);font-size:14px;font-weight:800;cursor:pointer;}
-    .seg button.act-e{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
-    .seg button.act-p{background:var(--amber-500);border-color:var(--amber-500);color:#fff;}
-    .photo-row{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;}
-    .photo-btn{min-height:44px;border-radius:var(--r-md);border:1.5px dashed var(--navy-700);background:var(--navy-50);color:var(--navy-900);font-size:13px;font-weight:700;cursor:pointer;}
-    .photo-btn.sec{border-color:var(--border-strong);background:var(--surface-muted);color:var(--text-secondary);}
-    .photo-prev{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);background:#0f172a;}
-    .photo-prev img{width:100%;max-height:170px;object-fit:cover;display:block;}
-    .photo-bar{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:rgba(10,27,43,.92);color:#fff;font-size:11.5px;font-weight:700;}
-    .photo-bar button{border:none;background:rgba(239,68,68,.28);color:#fecaca;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
-    .btn-main{width:100%;min-height:50px;border:none;border-radius:var(--r-md);background:linear-gradient(135deg,var(--navy-900),var(--navy-700));color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 5px 14px rgba(17,43,66,.22);}
-    .btn-main.amber{background:linear-gradient(135deg,var(--amber-500),var(--amber-600));}
-    .btn-main.wa{background:linear-gradient(135deg,#15803d,#16a34a);box-shadow:0 5px 14px rgba(21,128,61,.24);}
-    .btn-out{width:100%;min-height:42px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);background:#fff;color:var(--navy-900);font-size:13.5px;font-weight:700;cursor:pointer;}
-    .btn-danger{border-color:#fca5a5;color:var(--red-700);background:var(--red-50);}
-    .err-box{margin-top:8px;padding:9px 11px;border-radius:var(--r-sm);background:var(--red-50);border:1px solid #fca5a5;color:var(--red-700);font-size:12px;font-weight:700;}
-    .pills{display:flex;gap:6px;overflow-x:auto;}
-    .pill{flex:0 0 auto;border:1.5px solid var(--border);background:#fff;color:var(--text-secondary);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;}
-    .pill.active{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
-    .entry{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;}
-    .entry.pending{border-color:#fcd34d;background:#fffdf5;}
-    .entry-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-    .id-box{min-width:38px;height:34px;padding:0 7px;border-radius:9px;background:var(--navy-100);color:var(--navy-900);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;}
-    .ew-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-muted);border-radius:var(--r-md);padding:7px 9px;}
-    .entry-ft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--text-muted);font-weight:600;}
-    .mini-btn{border:1px solid var(--border);background:var(--surface-muted);color:var(--navy-900);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
-    .mini-btn.cert{color:var(--teal-700);background:#f0fdfa;border-color:#99f6e4;}
-    .mini-btn.del{color:var(--red-700);background:var(--red-50);border-color:#fecaca;}
-    .prog{width:100%;height:13px;background:var(--navy-100);border-radius:999px;overflow:hidden;margin:10px 0 6px;}
-    .prog-fill{height:100%;background:linear-gradient(90deg,var(--teal-600),var(--navy-700));border-radius:999px;}
-    .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-    .kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;}
-    .kpi-lbl{font-size:11.5px;color:var(--text-muted);font-weight:700;display:block;}
-    .kpi-val{font-size:19px;font-weight:800;color:var(--navy-900);display:block;margin:2px 0;}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--navy-50);font-size:13px;}
-    .row:last-child{border-bottom:none;}
-    .sw{position:relative;width:46px;height:26px;border-radius:999px;border:none;background:#cbd5e1;cursor:pointer;flex-shrink:0;padding:0;}
-    .sw.on{background:var(--teal-600);}
-    .sw i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s;}
-    .sw.on i{transform:translateX(-20px);}
-    nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px 8px;z-index:40;box-shadow:0 -4px 18px rgba(17,43,66,.08);}
-    nav button{border:none;background:transparent;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:11px;cursor:pointer;position:relative;font-size:11px;font-weight:700;outline:none;}
-    nav button.active{color:var(--navy-900);background:var(--navy-50);}
-    .nav-bdg{position:absolute;top:2px;left:calc(50% - 17px);min-width:17px;height:17px;border-radius:999px;background:var(--amber-500);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;}
-    .login-bg{max-width:460px;min-height:100vh;margin:0 auto;background:linear-gradient(175deg,var(--navy-950),var(--navy-900) 40%,var(--canvas) 40%);padding:28px 16px;display:flex;flex-direction:column;justify-content:center;gap:16px;}
-    .login-card{background:#fff;border-radius:var(--r-xl);padding:18px;box-shadow:0 16px 38px rgba(17,43,66,.18);border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;}
-    .quick-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;}
-    .quick-btns button{border:1px solid var(--border-strong);background:#fff;color:var(--navy-900);border-radius:9px;padding:7px 4px;font-size:11px;font-weight:700;cursor:pointer;}
-    .toasts{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:430px;z-index:100;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
-    .toast{padding:10px 13px;border-radius:var(--r-md);color:#fff;font-size:12.5px;font-weight:700;background:var(--navy-950);box-shadow:0 8px 20px rgba(0,0,0,.2);}
-    .toast.ok{background:var(--green-700);}.toast.warn{background:var(--amber-600);}.toast.err{background:var(--red-700);}
-    .modal{position:fixed;inset:0;background:rgba(10,27,43,.82);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}
-    .modal-box{width:100%;max-width:420px;background:#fff;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3);}
-    .cert-modal-box{width:100%;max-width:820px;max-height:94vh;overflow-y:auto;background:#fff;border-radius:var(--r-xl);padding:16px;box-shadow:0 20px 44px rgba(0,0,0,.35);direction:ltr;text-align:left;}
-    .cert-sheet{border:2.5px solid #112b42;border-radius:12px;padding:24px;background:#fff;color:#0f2030;min-height:255mm;display:flex;flex-direction:column;justify-content:space-between;}
-    .cert-banner{background:linear-gradient(135deg,#0a1b2b,#193c5b);color:#fff;border-radius:10px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px;}
-    .cert-brand-pair{display:flex;align-items:center;gap:14px;background:#fff;color:#112b42;padding:10px 14px;border-radius:12px;flex-shrink:0;}
-    .cert-bv-logo{width:78px;height:78px;object-fit:contain;display:block;}
-    .cert-qr-box{width:90px;height:90px;border:1.5px solid #112b42;border-radius:8px;padding:4px;background:#fff;display:flex;align-items:center;justify-content:center;}
-    .cert-qr-box img{width:100%;height:100%;object-fit:contain;display:block;image-rendering:pixelated;}
-    .cert-meta-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
-    .cert-meta-card{border:1px solid #cbd5e1;border-radius:8px;padding:9px 12px;background:#f8fafc;font-size:12px;}
-    .cert-meta-card span{display:block;color:#64748b;font-size:10.5px;font-weight:700;text-transform:uppercase;}
-    .cert-meta-card strong{font-size:14px;color:#112b42;}
-    .cert-tbl{width:100%;border-collapse:collapse;margin:8px 0 18px;font-size:13.5px;}
-    .cert-tbl th,.cert-tbl td{border:1px solid #cbd5e1;padding:10px 14px;}
-    .cert-tbl th{background:#f1f5f9;width:44%;color:#112b42;text-align:left;}
-    .cert-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;margin:8px 0 12px;}
-    .cert-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;}
-    .cert-insp-box{border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px;background:#fcfdff;margin-bottom:14px;}
-    .cert-insp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px;margin-top:8px;}
-    .cert-opinion{padding:11px 14px;background:#ecfdf5;border:1.5px solid #059669;border-radius:8px;font-size:13px;font-weight:800;color:#065f46;margin-bottom:14px;}
-    .cert-footer{border-top:2px solid #112b42;padding-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;font-size:11px;color:#475569;}
-    .cert-seal{border:2px solid #112b42;border-radius:8px;padding:8px 14px;text-align:center;color:#112b42;font-weight:800;font-size:11px;white-space:nowrap;}
-    .cert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;direction:rtl;}
-    .wa-preview{width:100%;min-height:190px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);padding:11px;background:var(--surface-muted);font-size:13.5px;font-weight:700;color:var(--text-primary);line-height:1.65;resize:vertical;direction:ltr;text-align:left;}
-    .log-item{border:1px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--surface-muted);margin-bottom:8px;font-size:12px;}
-    .reset-box{margin-top:14px;border:1.5px solid #fecaca;background:var(--red-50);border-radius:var(--r-md);padding:12px;}
-    @page { size: A4 portrait; margin: 8mm; }
-    @media print { html,body{background:#fff !important;margin:0 !important;padding:0 !important;width:100% !important;height:auto !important;} body > :not(.print-only-cert-layer){display:none !important;} .print-only-cert-layer{display:block !important;position:static !important;width:100% !important;margin:0 !important;padding:0 !important;background:#fff !important;} .cert-sheet{border:2px solid #112b42 !important;border-radius:8px !important;min-height:276mm !important;padding:18px !important;box-sizing:border-box !important;page-break-inside:avoid !important;} }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#112b42" />
+<title>تحميل الميناء — Bureau Veritas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --navy-950:#0a1b2b;--navy-900:#112b42;--navy-800:#193c5b;--navy-700:#24527a;
+    --navy-100:#e5edf4;--navy-50:#f2f6fa;
+    --amber-600:#c26d07;--amber-500:#d97706;--amber-100:#fef3c7;--amber-50:#fffbeb;
+    --teal-700:#0f766e;--teal-600:#0d9488;
+    --green-700:#047857;--green-600:#059669;--green-100:#d1fae5;--green-50:#ecfdf5;
+    --red-700:#b91c1c;--red-600:#dc2626;--red-100:#fee2e2;--red-50:#fef2f2;
+    --surface:#fff;--surface-muted:#f7f9fc;--canvas:#eef2f6;
+    --border:#d8e1ea;--border-strong:#b8c7d6;
+    --text-primary:#0f2030;--text-secondary:#43576b;--text-muted:#697d90;
+    --r-sm:10px;--r-md:14px;--r-lg:18px;--r-xl:22px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:#dce3ec;color:var(--text-primary);direction:rtl;min-height:100%;}
+  button,input,select,textarea{font-family:inherit;}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-variant-numeric:tabular-nums;}
+  .num{font-variant-numeric:tabular-nums;}
+  .shell{max-width:460px;min-height:100vh;margin:0 auto;background:var(--canvas);position:relative;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(17,43,66,.18);}
+
+  .hdr{background:linear-gradient(155deg,var(--navy-950),var(--navy-900) 60%,var(--navy-800));color:#fff;padding:12px 14px 14px;position:sticky;top:0;z-index:30;box-shadow:0 4px 16px rgba(10,27,43,.22);}
+  .hdr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;}
+  .logo-box{width:42px;height:42px;border-radius:10px;background:#fff;border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:2px;overflow:hidden;}
+  .logo-box img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block;}
+  .brand h1{margin:0;font-size:15.5px;font-weight:800;line-height:1.2;}
+  .brand-sub{font-size:11px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .hdr-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;cursor:pointer;white-space:nowrap;}
+  .chip.on{background:rgba(16,185,129,.2);color:#a7f3d0;border-color:rgba(16,185,129,.4);}
+  .chip.off{background:rgba(245,158,11,.24);color:#fde68a;border-color:rgba(245,158,11,.5);}
+  .chip.sync{background:rgba(56,189,248,.22);color:#bae6fd;border-color:rgba(56,189,248,.45);}
+  .chip.wa{background:rgba(37,211,102,.22);color:#bbf7d0;border-color:rgba(37,211,102,.5);}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+  .icon-btn{width:33px;height:33px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .hv-bar{margin-top:10px;padding:9px 11px;border-radius:var(--r-md);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .hv-lbl{font-size:10.5px;color:rgba(255,255,255,.72);font-weight:600;display:block;}
+  .hv-val{font-size:13.5px;font-weight:800;color:#fff;}
+  .hv-val.teal{color:#5eead4;}.hv-val.amber{color:#fbbf24;}
+
+  .banner{margin:10px 12px 0;padding:9px 12px;border-radius:var(--r-md);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .banner.lock{background:var(--navy-50);color:var(--navy-900);border:1px solid var(--border-strong);}
+  .banner.pending{background:var(--amber-50);color:#92400e;border:1px solid #fcd34d;}
+  .banner.sim{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;}
+  .banner button{border:none;background:var(--amber-500);color:#fff;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+
+  .sheets-wrap{padding:10px 12px 2px;display:flex;gap:8px;overflow-x:auto;}
+  .sheet-pill{flex:1 0 auto;min-width:96px;border:1.5px solid var(--border);background:#fff;color:var(--text-secondary);border-radius:var(--r-md);padding:8px 11px;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
+  .sheet-pill.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900);}
+  .sheet-pill-name{font-size:14px;font-weight:800;}
+  .sheet-pill-vessel{font-size:10.5px;opacity:.78;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sheet-pill-sub{font-size:11px;opacity:.88;font-weight:600;}
+  .sheet-pill.active .sheet-pill-sub,.sheet-pill.active .sheet-pill-vessel{color:#fbbf24;opacity:1;}
+
+  main{flex:1;padding:10px 12px 88px;display:flex;flex-direction:column;gap:11px;}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;box-shadow:0 2px 8px rgba(17,43,66,.05);}
+  .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+  .card-title{margin:0;font-size:14.5px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+  .b-navy{background:var(--navy-100);color:var(--navy-900);}
+  .b-teal{background:#ccfbf1;color:var(--teal-700);}
+  .b-amber{background:var(--amber-100);color:var(--amber-600);}
+  .b-green{background:var(--green-100);color:var(--green-700);}
+  .b-red{background:var(--red-100);color:var(--red-700);}
+
+  .auto-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
+  .auto-box{background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 9px;}
+  .auto-lbl{font-size:10.5px;color:var(--text-muted);font-weight:700;display:block;}
+  .auto-val{font-size:13px;font-weight:800;color:var(--navy-900);}
+  .auto-val.s1{color:var(--teal-700);}.auto-val.s2{color:var(--amber-600);}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field.full{grid-column:1/-1;}
+  .lbl{font-size:12px;font-weight:700;color:var(--text-secondary);display:flex;justify-content:space-between;}
+  .inp{width:100%;min-height:46px;padding:8px 11px;border-radius:var(--r-md);border:1.5px solid var(--border-strong);background:#fff;font-size:15px;font-weight:700;color:var(--text-primary);outline:none;}
+  .inp:focus{border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(36,82,122,.14);}
+  .inp.err{border-color:var(--red-600);}
+
+  .net-box{grid-column:1/-1;border-radius:var(--r-md);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);background:var(--navy-50);}
+  .net-box.valid{background:var(--green-50);border-color:#6ee7b7;}
+  .net-box.bad{background:var(--red-50);border-color:#fca5a5;}
+  .net-val{font-size:19px;font-weight:800;color:var(--navy-900);}
+  .net-box.valid .net-val{color:var(--green-700);}
+  .net-box.bad .net-val{color:var(--red-700);font-size:13px;}
+
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .seg button{min-height:46px;border-radius:var(--r-md);border:2px solid var(--border);background:var(--surface-muted);color:var(--text-secondary);font-size:14px;font-weight:800;cursor:pointer;}
+  .seg button.act-e{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
+  .seg button.act-p{background:var(--amber-500);border-color:var(--amber-500);color:#fff;}
+
+  .photo-row{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;}
+  .photo-btn{min-height:44px;border-radius:var(--r-md);border:1.5px dashed var(--navy-700);background:var(--navy-50);color:var(--navy-900);font-size:13px;font-weight:700;cursor:pointer;}
+  .photo-btn.sec{border-color:var(--border-strong);background:var(--surface-muted);color:var(--text-secondary);}
+  .photo-prev{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);background:#0f172a;}
+  .photo-prev img{width:100%;max-height:170px;object-fit:cover;display:block;}
+  .photo-bar{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:rgba(10,27,43,.92);color:#fff;font-size:11.5px;font-weight:700;}
+  .photo-bar button{border:none;background:rgba(239,68,68,.28);color:#fecaca;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
+
+  .btn-main{width:100%;min-height:50px;border:none;border-radius:var(--r-md);background:linear-gradient(135deg,var(--navy-900),var(--navy-700));color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 5px 14px rgba(17,43,66,.22);}
+  .btn-main.amber{background:linear-gradient(135deg,var(--amber-500),var(--amber-600));}
+  .btn-main.wa{background:linear-gradient(135deg,#15803d,#16a34a);box-shadow:0 5px 14px rgba(21,128,61,.24);}
+  .btn-out{width:100%;min-height:42px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);background:#fff;color:var(--navy-900);font-size:13.5px;font-weight:700;cursor:pointer;}
+  .btn-danger{border-color:#fca5a5;color:var(--red-700);background:var(--red-50);}
+  .err-box{margin-top:8px;padding:9px 11px;border-radius:var(--r-sm);background:var(--red-50);border:1px solid #fca5a5;color:var(--red-700);font-size:12px;font-weight:700;}
+
+  .pills{display:flex;gap:6px;overflow-x:auto;}
+  .pill{flex:0 0 auto;border:1.5px solid var(--border);background:#fff;color:var(--text-secondary);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;}
+  .pill.active{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
+  .entry{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .entry.pending{border-color:#fcd34d;background:#fffdf5;}
+  .entry-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+  .id-box{min-width:38px;height:34px;padding:0 7px;border-radius:9px;background:var(--navy-100);color:var(--navy-900);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;}
+  .ew-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-muted);border-radius:var(--r-md);padding:7px 9px;}
+  .entry-ft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--text-muted);font-weight:600;}
+  .mini-btn{border:1px solid var(--border);background:var(--surface-muted);color:var(--navy-900);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
+  .mini-btn.cert{color:var(--teal-700);background:#f0fdfa;border-color:#99f6e4;}
+  .mini-btn.del{color:var(--red-700);background:var(--red-50);border-color:#fecaca;}
+
+  .prog{width:100%;height:13px;background:var(--navy-100);border-radius:999px;overflow:hidden;margin:10px 0 6px;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--teal-600),var(--navy-700));border-radius:999px;}
+  .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;}
+  .kpi-lbl{font-size:11.5px;color:var(--text-muted);font-weight:700;display:block;}
+  .kpi-val{font-size:19px;font-weight:800;color:var(--navy-900);display:block;margin:2px 0;}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--navy-50);font-size:13px;}
+  .row:last-child{border-bottom:none;}
+
+  .sw{position:relative;width:46px;height:26px;border-radius:999px;border:none;background:#cbd5e1;cursor:pointer;flex-shrink:0;padding:0;}
+  .sw.on{background:var(--teal-600);}
+  .sw i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s;}
+  .sw.on i{transform:translateX(-20px);}
+
+  nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px 8px;z-index:40;box-shadow:0 -4px 18px rgba(17,43,66,.08);}
+  nav button{border:none;background:transparent;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:11px;cursor:pointer;position:relative;font-size:11px;font-weight:700;outline:none;}
+  nav button.active{color:var(--navy-900);background:var(--navy-50);}
+  .nav-bdg{position:absolute;top:2px;left:calc(50% - 17px);min-width:17px;height:17px;border-radius:999px;background:var(--amber-500);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+
+  .login-bg{max-width:460px;min-height:100vh;margin:0 auto;background:linear-gradient(175deg,var(--navy-950),var(--navy-900) 40%,var(--canvas) 40%);padding:28px 16px;display:flex;flex-direction:column;justify-content:center;gap:16px;}
+  .login-card{background:#fff;border-radius:var(--r-xl);padding:18px;box-shadow:0 16px 38px rgba(17,43,66,.18);border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;}
+  .quick-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;}
+  .quick-btns button{border:1px solid var(--border-strong);background:#fff;color:var(--navy-900);border-radius:9px;padding:7px 4px;font-size:11px;font-weight:700;cursor:pointer;}
+
+  .toasts{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:430px;z-index:100;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+  .toast{padding:10px 13px;border-radius:var(--r-md);color:#fff;font-size:12.5px;font-weight:700;background:var(--navy-950);box-shadow:0 8px 20px rgba(0,0,0,.2);}
+  .toast.ok{background:var(--green-700);}.toast.warn{background:var(--amber-600);}.toast.err{background:var(--red-700);}
+  .modal{position:fixed;inset:0;background:rgba(10,27,43,.82);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}
+  .modal-box{width:100%;max-width:420px;background:#fff;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3);}
+  .cert-modal-box{width:100%;max-width:680px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:var(--r-xl);padding:16px;box-shadow:0 20px 44px rgba(0,0,0,.35);direction:ltr;text-align:left;}
+  .cert-sheet{border:2px solid #112b42;border-radius:14px;padding:22px;background:#fff;color:#0f2030;}
+  .cert-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #112b42;padding-bottom:12px;margin-bottom:14px;}
+  .cert-brand-qr{display:flex;align-items:center;gap:10px;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 8px;background:#f8fafc;flex-shrink:0;}
+  .cert-brand-qr img.bv-cert-logo{width:54px;height:54px;object-fit:contain;display:block;}
+  .cert-brand-qr img.bv-cert-qr{width:54px;height:54px;object-fit:contain;display:block;}
+  .cert-tbl{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px;}
+  .cert-tbl th,.cert-tbl td{border:1px solid #cbd5e1;padding:8px 10px;}
+  .cert-tbl th{background:#f1f5f9;width:42%;color:#112b42;text-align:left;}
+  .cert-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin:8px 0 12px;}
+  .cert-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;}
+  .cert-note{font-size:11px;line-height:1.55;color:#475569;border-top:1px solid #cbd5e1;padding-top:10px;margin-top:14px;}
+  .cert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;direction:rtl;}
+  .wa-preview{width:100%;min-height:190px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);padding:11px;background:var(--surface-muted);font-size:13.5px;font-weight:700;color:var(--text-primary);line-height:1.65;resize:vertical;direction:ltr;text-align:left;}
+  .log-item{border:1px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--surface-muted);margin-bottom:8px;font-size:12px;}
+  .reset-box{margin-top:14px;border:1.5px solid #fecaca;background:var(--red-50);border-radius:var(--r-md);padding:12px;}
+
+  @page {
+    size: A4 portrait;
+    margin: 6mm;
+  }
+  @media print {
+    html, body {
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      overflow: visible !important;
+    }
+    body * {
+      visibility: hidden !important;
+    }
+    .cert-print-host,
+    .cert-print-host * {
+      visibility: visible !important;
+    }
+    .cert-print-host {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: #fff !important;
+      display: flex !important;
+      align-items: stretch !important;
+      justify-content: stretch !important;
+      overflow: visible !important;
+    }
+    .cert-modal-box {
+      position: static !important;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: visible !important;
+    }
+    .cert-controls,
+    .cert-actions,
+    .cert-close-hd {
+      display: none !important;
+    }
+    .cert-sheet {
+      width: 100% !important;
+      flex: 1 1 auto !important;
+      min-height: calc(297mm - 12mm) !important;
+      margin: 0 !important;
+      padding: 14mm 12mm !important;
+      border: 2px solid #112b42 !important;
+      border-radius: 6px !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      overflow-wrap: anywhere !important;
+    }
+    .cert-tbl {
+      margin: 14px 0 18px !important;
+      font-size: 14px !important;
+    }
+    .cert-tbl th,
+    .cert-tbl td {
+      padding: 11px 12px !important;
+      font-size: 14px !important;
+    }
+    .cert-note {
+      margin-top: auto !important;
+      padding-top: 14px !important;
+      font-size: 12px !important;
+    }
+  }
+</style>
 </head>
 <body>
-  <div id="app"></div>
-  <div class="toasts" id="toasts"></div>
+<div id="app"></div>
+<div class="toasts" id="toasts"></div>
 
-  <script>
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxsHjCgWUqpOClMByyWGLEFdWB4Gl7JuUUxp7WOCZe7No5KWDbEsFnfimGIbeNJg2AgEQ/exec';
-    const GAS_API_TOKEN = 'BV_AQABA_2026';
+<script>
+const STORAGE_KEY = 'aqaba_port_pwa_state_v5';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsHjCgWUqpOClMByyWGLEFdWB4Gl7JuUUxp7WOCZe7No5KWDbEsFnfimGIbeNJg2AgEQ/exec';
+const API_TOKEN = 'BV_AQABA_2026';
+const BV_LOGO_SRC = 'bv-logo.jpg';
 
-    const STORAGE_KEY = 'aqaba_port_pwa_state_v6';
-    const BV_LOGO_SRC = 'bv-logo.jpg';
-    const FALLBACK_SVG_DATA = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="22" fill="#ffffff"/><ellipse cx="80" cy="64" rx="38" ry="46" fill="none" stroke="#112b42" stroke-width="7"/><text x="80" y="73" text-anchor="middle" font-family="Arial" font-size="26" font-weight="bold" fill="#112b42">BV</text><rect x="18" y="120" width="124" height="26" rx="6" fill="#112b42"/><text x="80" y="138" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold" fill="#ffffff">BUREAU VERITAS</text></svg>`
-    );
-    const logoHtml = (cls = '') => `<img class="${cls}" src="${BV_LOGO_SRC}" alt="Bureau Veritas" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${FALLBACK_SVG_DATA}';}">`;
+const FALLBACK_SVG_DATA = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="18" fill="#ffffff"/><ellipse cx="60" cy="48" rx="28" ry="34" fill="none" stroke="#112b42" stroke-width="5"/><text x="60" y="54" text-anchor="middle" font-family="Arial" font-size="16" font-weight="bold" fill="#112b42">BV</text><rect x="20" y="88" width="80" height="18" rx="4" fill="#112b42"/><text x="60" y="101" text-anchor="middle" font-family="Arial" font-size="9.5" font-weight="bold" fill="#ffffff">BUREAU VERITAS</text></svg>`
+);
+const logoHtml = (cls = '') => `<img class="${cls}" src="${BV_LOGO_SRC}" alt="Bureau Veritas" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${FALLBACK_SVG_DATA}';}">`;
 
-    function makeLocalQrSvgDataUrl(text) {
-      const raw = String(text || 'BV-JORDAN').slice(0, 32);
-      const bytes = Array.from(new TextEncoder().encode(raw));
-      const EXP = new Array(256), LOG = new Array(256);
-      let x = 1;
-      for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; }
-      const gfMul = (a, b) => (a && b) ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
-      const rsGen = (n) => { let poly = [1]; for (let i = 0; i < n; i++) { const next = new Array(poly.length + 1).fill(0); for (let j = 0; j < poly.length; j++) { next[j] ^= poly[j]; next[j + 1] ^= gfMul(poly[j], EXP[i]); } poly = next; } return poly; };
-      const rsEncode = (data, ecLen) => { const gen = rsGen(ecLen); const msg = data.concat(new Array(ecLen).fill(0)); for (let i = 0; i < data.length; i++) { const coef = msg[i]; if (!coef) continue; for (let j = 0; j < gen.length; j++) msg[i + j] ^= gfMul(gen[j], coef); } return msg.slice(data.length); };
-      const size = 25, dataCap = 34, ecLen = 10, bits = [];
-      const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
-      pushBits(0b0100, 4); pushBits(bytes.length, 8); bytes.forEach(b => pushBits(b, 8));
-      pushBits(0, Math.min(4, dataCap * 8 - bits.length));
-      while (bits.length % 8) bits.push(0);
-      const data = [];
-      for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; data.push(b); }
-      const pads = [0xec, 0x11]; let pi = 0;
-      while (data.length < dataCap) data.push(pads[pi++ % 2]);
-      const cw = data.concat(rsEncode(data, ecLen));
-      const grid = Array.from({ length: size }, () => new Array(size).fill(false));
-      const reserved = Array.from({ length: size }, () => new Array(size).fill(false));
-      const placeFinder = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) { const rr = r0 + r, cc = c0 + c; if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue; const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6; const border = r === 0 || r === 6 || c === 0 || c === 6; const center = r >= 2 && r <= 4 && c >= 2 && c <= 4; grid[rr][cc] = inBox && (border || center); reserved[rr][cc] = true; } };
-      placeFinder(0, 0); placeFinder(0, size - 7); placeFinder(size - 7, 0);
-      for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) { const rr = 18 + r, cc = 18 + c; grid[rr][cc] = Math.max(Math.abs(r), Math.abs(c)) !== 1; reserved[rr][cc] = true; }
-      for (let i = 8; i < size - 8; i++) { const v = i % 2 === 0; grid[6][i] = v; reserved[6][i] = true; grid[i][6] = v; reserved[i][6] = true; }
-      grid[size - 8][8] = true; reserved[size - 8][8] = true;
-      for (let i = 0; i < 9; i++) { reserved[8][i] = true; reserved[i][8] = true; }
-      for (let i = 0; i < 8; i++) { reserved[8][size - 1 - i] = true; reserved[size - 1 - i][8] = true; }
-      let bitIdx = 0, dir = -1;
-      for (let col = size - 1; col > 0; col -= 2) { if (col === 6) col--; for (let count = 0; count < size; count++) { const row = dir === -1 ? size - 1 - count : count; for (const c of [col, col - 1]) { if (reserved[row][c]) continue; const byteIdx = Math.floor(bitIdx / 8), shift = 7 - (bitIdx % 8); const bit = byteIdx < cw.length ? ((cw[byteIdx] >>> shift) & 1) === 1 : false; grid[row][c] = bit !== ((row + c) % 2 === 0); bitIdx++; } } dir *= -1; }
-      const fmtBits = 0x77c4;
-      const f1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-      const f2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
-      for (let i = 0; i < 15; i++) { const val = ((fmtBits >>> (14 - i)) & 1) === 1; const [r1, c1] = f1[i]; grid[r1][c1] = val; const [r2, c2] = f2[i]; grid[r2][c2] = val; }
-      let rects = ''; const pad = 2;
-      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (grid[r][c]) rects += `<rect x="${c + pad}" y="${r + pad}" width="1" height="1" fill="#000"/>`;
-      const total = size + pad * 2;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#fff"/>${rects}</svg>`);
-    }
+const sampleCard = (card, truck, wb, wa) => {
+  const net = wa - wb;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="330" viewBox="0 0 560 330"><rect width="560" height="330" fill="#f8fafc"/><rect x="20" y="20" width="520" height="290" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><rect x="20" y="20" width="520" height="54" rx="14" fill="#112b42"/><text x="520" y="54" text-anchor="end" font-family="Arial" font-size="20" font-weight="bold" fill="#fff">Bureau Veritas — بطاقة قبان</text><text x="44" y="54" font-family="monospace" font-size="18" font-weight="bold" fill="#fbbf24">#${card}</text><text x="515" y="118" text-anchor="end" font-family="Arial" font-size="17" fill="#475569">رقم الشاحنة: ${truck}</text><text x="515" y="176" text-anchor="end" font-family="Arial" font-size="19" fill="#334155">الوزن قبل: ${wb.toLocaleString('en-US')} كغم</text><text x="515" y="216" text-anchor="end" font-family="Arial" font-size="19" fill="#334155">الوزن بعد: ${wa.toLocaleString('en-US')} كغم</text><rect x="44" y="242" width="472" height="48" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/><text x="500" y="274" text-anchor="end" font-family="Arial" font-size="21" font-weight="bold" fill="#047857">الصافي: ${net.toLocaleString('en-US')} كغم</text></svg>`
+  );
+};
+const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const fmtT = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtN = n => Number(n || 0).toLocaleString('en-US');
+const shiftNow = () => (new Date().getHours() < 12 ? 1 : 2);
+const clockNow = () => new Date().toTimeString().slice(0, 8);
+const nowStamp = () => new Date().toLocaleString('en-GB', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const makeUid = () => 'T-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
 
-    const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
-    const fmtT = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const fmtN = n => Number(n || 0).toLocaleString('en-US');
-    const shiftNow = () => (new Date().getHours() < 12 ? 1 : 2);
-    const clockNow = () => new Date().toTimeString().slice(0, 8);
-    const nowStamp = () => new Date().toLocaleString('en-GB', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-    const makeUid = () => 'T-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+async function postToGas(payload) {
+  if (!APPS_SCRIPT_URL) return null;
+  const resp = await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ ...payload, token: API_TOKEN })
+  });
+  return resp.json();
+}
 
-    const defaultState = () => ({
-      user: null, tab: 'entry', adminTab: 'vessel', activeSheet: 'سكر',
-      enabledSheets: ['سكر', 'قمح', 'صويا', 'ذرة'],
-      allowSubcontractorDelete: true, offlineSim: false,
-      syncing: false, lastSyncAt: '', filter: 'all', search: '',
-      photoModal: null, delModal: null, resetModal: null, waModalSheet: null, certModal: null,
-      draftPhoto: '', draftFleet: '', draftTruck: '', draftCard: '', draftDriver: '', draftWB: '', draftWA: '', formErr: '',
-      users: [
-        { u: 'admin', p: '1234', name: 'حسين مهران', role: 'admin', active: true },
-        { u: 'subcontractor', p: '1234', name: 'محمد عباس', role: 'subcontractor', active: true },
-        { u: 'viewer', p: '1234', name: 'إدارة الميناء', role: 'viewer', active: true },
-      ],
-      deletionLog: [],
-      pendingDeletions: [],
-      attendance: [],
-      sheets: [
-        { key: 'سكر', label: 'سكر', waName: 'Sugar', vessel: '—', cargo: 'سكر', bl: 25000, status: 'تحت التحميل' },
-        { key: 'قمح', label: 'قمح', waName: 'Wheat', vessel: 'Holland', cargo: 'قمح', bl: 32000, status: 'تحت التحميل' },
-        { key: 'صويا', label: 'صويا', waName: 'Soya', vessel: 'Conon', cargo: 'Soya in bulk', bl: 41750, status: 'تحت التحميل' },
-        { key: 'ذرة', label: 'ذرة', waName: 'Corn', vessel: '—', cargo: 'ذرة', bl: 17000, status: 'جاهز للتحميل' },
-      ],
-      entries: { 'سكر': [], 'قمح': [], 'صويا': [], 'ذرة': [] }
+const defaultState = () => ({
+  user: null,
+  tab: 'entry',
+  adminTab: 'vessel',
+  activeSheet: 'صويا',
+  enabledSheets: ['صويا', 'ذرة', 'قمح', 'سكر'],
+  allowSubcontractorDelete: true,
+  offlineSim: false,
+  lockSec: 3,
+  lockMsg: '',
+  syncing: false,
+  lastSyncAt: '',
+  filter: 'all',
+  search: '',
+  photoModal: null,
+  delModal: null,
+  resetModal: null,
+  waModalSheet: null,
+  certModal: null,
+  draftPhoto: '',
+  draftFleet: '',
+  draftTruck: '',
+  draftCard: '',
+  draftDriver: '',
+  draftWB: '',
+  draftWA: '',
+  formErr: '',
+  users: [
+    { u: 'admin', p: '1234', name: 'حسين مهران', role: 'admin', active: true },
+    { u: 'subcontractor', p: '1234', name: 'محمد عباس', role: 'subcontractor', active: true },
+    { u: 'viewer', p: '1234', name: 'إدارة الميناء', role: 'viewer', active: true },
+  ],
+  deletionLog: [],
+  attendance: [],
+  sheets: [
+    { key: 'صويا', label: 'صويا', waName: 'Soya', vessel: 'Conon', cargo: 'Soya in bulk', bl: 41750, status: 'تحت التحميل' },
+    { key: 'ذرة', label: 'ذرة', waName: 'Corn', vessel: '—', cargo: 'ذرة', bl: 17000, status: 'جاهز للتحميل' },
+    { key: 'قمح', label: 'قمح', waName: 'Wheat', vessel: 'Holland', cargo: 'قمح', bl: 32000, status: 'تحت التحميل' },
+    { key: 'سكر', label: 'سكر', waName: 'Sugar', vessel: '—', cargo: 'سكر', bl: 25000, status: 'تحت التحميل' },
+  ],
+  entries: {
+    'صويا': [
+      { uid: 'seed-1', id: 1, date: '2026-12-23 06:13 ص', shift: 1, truck: '198282', driver: 'عبد الخالقة', card: '705485', wb: 21980, wa: 66580, fleet: 'private', emp: 'حسين مهران', img: sampleCard('705485', '198282', 21980, 66580), status: 'synced' },
+      { uid: 'seed-2', id: 2, date: '2026-12-23 06:26 ص', shift: 1, truck: '50662', driver: 'عقيل محمد', card: '705480', wb: 20260, wa: 59100, fleet: 'private', emp: 'حسين مهران', img: sampleCard('705480', '50662', 20260, 59100), status: 'synced' },
+      { uid: 'seed-3', id: 3, date: '2026-12-23 09:12 ص', shift: 1, truck: '37735', driver: 'مشعل حسن', card: '705501', wb: 24000, wa: 61160, fleet: 'ettehad', emp: 'محمد عباس', img: sampleCard('705501', '37735', 24000, 61160), status: 'synced' },
+      { uid: 'seed-4', id: 4, date: '2026-12-23 12:11 م', shift: 2, truck: '73360', driver: 'رشاد مجيد', card: '705512', wb: 24040, wa: 53360, fleet: 'private', emp: 'محمد عباس', img: sampleCard('705512', '73360', 24040, 53360), status: 'synced' },
+      { uid: 'seed-5', id: 5, date: '2026-12-24 02:35 م', shift: 2, truck: '46836', driver: 'أنور ناظم', card: '705566', wb: 28080, wa: 62300, fleet: 'ettehad', emp: 'محمد عباس', img: sampleCard('705566', '46836', 28080, 62300), status: 'synced' },
+      { uid: 'seed-6', id: 6, date: '2026-12-25 11:28 ص', shift: 1, truck: '13975', driver: 'علاء عبدالله', card: '706503', wb: 21120, wa: 61320, fleet: 'private', emp: 'محمد عباس', img: sampleCard('706503', '13975', 21120, 61320), status: 'synced' },
+    ],
+    'ذرة': [], 'قمح': [], 'سكر': []
+  }
+});
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    const users = (parsed.users || base.users).map(u => u.role === 'worker' ? { ...u, role: 'subcontractor' } : u);
+    const user = parsed.user && parsed.user.role === 'worker' ? { ...parsed.user, role: 'subcontractor' } : parsed.user;
+    const sheets = base.sheets.map(bs => {
+      const saved = (parsed.sheets || []).find(ps => ps.key === bs.key);
+      return saved ? { ...bs, ...saved } : bs;
     });
+    const entries = { ...base.entries, ...(parsed.entries || {}) };
+    Object.keys(entries).forEach(k => {
+      entries[k] = (entries[k] || []).map((e, i) => ({ ...e, uid: e.uid || ('leg-' + k + '-' + (i + 1)) }));
+    });
+    return {
+      ...base, ...parsed, user, users, sheets,
+      enabledSheets: parsed.enabledSheets || base.enabledSheets,
+      allowSubcontractorDelete: parsed.allowSubcontractorDelete !== undefined ? parsed.allowSubcontractorDelete : true,
+      entries,
+      deletionLog: parsed.deletionLog || [],
+      attendance: parsed.attendance || []
+    };
+  } catch { return defaultState(); }
+}
+const state = loadState();
+function saveState() {
+  try {
+    const snap = { ...state, photoModal: null, delModal: null, resetModal: null, waModalSheet: null, certModal: null, draftPhoto: '', lockMsg: '', syncing: false };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
+  } catch {}
+}
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        const base = defaultState();
-        const sheets = base.sheets.map(bs => {
-          const saved = (parsed.sheets || []).find(ps => ps.key === bs.key);
-          return saved ? { ...bs, ...saved } : bs;
-        });
-        const entries = { ...base.entries };
-        Object.keys(entries).forEach(k => {
-          entries[k] = ((parsed.entries && parsed.entries[k]) || []).map((e, i) => ({
-            ...e,
-            img: '',
-            uid: e.uid || ('leg-' + k + '-' + (i + 1))
-          }));
-        });
-        return {
-          ...base, ...parsed,
-          users: parsed.users || base.users,
-          sheets,
-          enabledSheets: parsed.enabledSheets || base.enabledSheets,
-          entries,
-          deletionLog: parsed.deletionLog || [],
-          pendingDeletions: parsed.pendingDeletions || [],
-          attendance: parsed.attendance || []
-        };
-      } catch { return defaultState(); }
-    }
+function recalc(key) {
+  let sum = 0, sA = 0, sB = 0;
+  state.entries[key] = (state.entries[key] || []).map((e, i) => {
+    const wb = Number(e.wb) || 0, wa = Number(e.wa) || 0;
+    const net = Math.max(0, wa - wb);
+    const shift = Number(e.shift) === 2 ? 2 : 1;
+    sum = round2(sum + net / 1000);
+    if (shift === 1) sA = round2(sA + net / 1000); else sB = round2(sB + net / 1000);
+    return { ...e, uid: e.uid || makeUid(), shift, wb, wa, id: i + 1, net, sum, sA, sB };
+  });
+}
+state.sheets.forEach(s => recalc(s.key));
 
-    const state = loadState();
+function sheetStats(key) {
+  const list = state.entries[key] || [];
+  const last = list[list.length - 1];
+  const s = state.sheets.find(x => x.key === key) || state.sheets[0];
+  const cur = last ? last.sum : 0;
+  const rem = round2(Math.max(0, s.bl - cur));
+  return { list, cur, diff: round2(cur - s.bl), rem, sA: last ? last.sA : 0, sB: last ? last.sB : 0, count: list.length };
+}
 
-    function saveState() {
-      try {
-        const slimEntries = {};
-        Object.keys(state.entries || {}).forEach(k => {
-          slimEntries[k] = (state.entries[k] || []).map(e => ({ ...e, img: '', _uploadPhoto: '' }));
-        });
-        const snap = {
-          ...state,
-          entries: slimEntries,
-          photoModal: null, delModal: null, resetModal: null, waModalSheet: null, certModal: null,
-          draftPhoto: '', syncing: false
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(snap));
-      } catch {}
-    }
+function sanitizeFilePart(str) {
+  return String(str || 'NA')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, '-');
+}
 
-    function recalc(key) {
-      let sum = 0, sA = 0, sB = 0;
-      state.entries[key] = (state.entries[key] || []).map((e, i) => {
-        const wb = Number(e.wb) || 0, wa = Number(e.wa) || 0;
-        const net = Math.max(0, wa - wb);
-        const shift = Number(e.shift) === 2 ? 2 : 1;
-        sum = round2(sum + net / 1000);
-        if (shift === 1) sA = round2(sA + net / 1000); else sB = round2(sB + net / 1000);
-        return { ...e, uid: e.uid || makeUid(), shift, wb, wa, id: i + 1, net, sum, sA, sB };
-      });
-    }
-    state.sheets.forEach(s => recalc(s.key));
+function isSheetCompleted(sheetObj, stats) {
+  return sheetObj.status === 'مكتمل' || (Number(sheetObj.bl) > 0 && stats.cur >= Number(sheetObj.bl));
+}
 
-    function sheetStats(key) {
-      const list = state.entries[key] || [];
-      const last = list[list.length - 1];
-      const s = state.sheets.find(x => x.key === key) || state.sheets[0];
-      const cur = last ? last.sum : 0;
-      const rem = round2(Math.max(0, s.bl - cur));
-      return { list, cur, diff: round2(cur - s.bl), rem, sA: last ? last.sA : 0, sB: last ? last.sB : 0, count: list.length };
-    }
+function buildExportFilename(key) {
+  const s = state.sheets.find(x => x.key === key) || state.sheets[0];
+  const st = sheetStats(s.key);
+  const now = new Date();
+  const datePart = now.toISOString().slice(0, 10);
+  const timePart = now.toTimeString().slice(0, 5).replace(':', '-');
+  const statusTag = isSheetCompleted(s, st) ? 'مكتمل' : 'تحت-التحميل';
+  return ['BV', sanitizeFilePart(s.label), sanitizeFilePart(s.vessel), datePart, timePart, statusTag].join('_') + '.csv';
+}
 
-    function sanitizeFilePart(str) { return String(str || 'NA').trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, '-'); }
-    function isSheetCompleted(s, st) { return s.status === 'مكتمل' || (Number(s.bl) > 0 && st.cur >= Number(s.bl)); }
-    function buildExportFilename(key, ext = 'csv') {
-      const s = state.sheets.find(x => x.key === key) || state.sheets[0], st = sheetStats(s.key), now = new Date();
-      return ['BV', sanitizeFilePart(s.label), sanitizeFilePart(s.vessel), now.toISOString().slice(0, 10), now.toTimeString().slice(0, 5).replace(':', '-'), isSheetCompleted(s, st) ? 'مكتمل' : 'تحت-التحميل'].join('_') + '.' + ext;
-    }
+function buildWhatsAppText(key, exportedFilename = '') {
+  const s = state.sheets.find(x => x.key === key) || state.sheets[0];
+  const st = sheetStats(s.key);
+  const done = isSheetCompleted(s, st);
+  const lines = [
+    `📢 ${s.waName} Update (${s.label})`,
+    `🚢 Vessel: ${s.vessel}`,
+    `📌 Status: ${done ? 'مكتمل ✅' : 'تحت التحميل ⏳'}`,
+    `⏱ Update Time: ${nowStamp()}`,
+    `🚚 Trucks Count: ${st.count}`,
+    `⚖️ SUM Of ${s.waName}: ${fmtT(st.cur)} Ton`,
+    `📄 B/L: ${fmtT(s.bl)} Ton`,
+    `⏳ Remaining: ${fmtT(st.rem)} Ton`
+  ];
+  if (exportedFilename) lines.push(`📎 File: ${exportedFilename}`);
+  return lines.join('\n');
+}
 
-    async function gasGet(paramsObj) {
-      if (!GAS_WEB_APP_URL || state.offlineSim) throw new Error('OFFLINE');
-      const qs = new URLSearchParams(paramsObj).toString();
-      const res = await fetch(`${GAS_WEB_APP_URL}?${qs}`, { method: 'GET', redirect: 'follow', cache: 'no-store' });
-      const text = await res.text();
-      let data = null;
-      try { data = JSON.parse(text); } catch { throw new Error('Non-JSON GET: ' + text.slice(0, 120)); }
-      if (!data || !data.ok) throw new Error(data && data.error ? data.error : 'GAS GET error');
-      return data;
-    }
+function openWhatsAppModal(key, exportedFilename = '') {
+  state.waModalSheet = { key: key || state.activeSheet, filename: exportedFilename };
+  render();
+}
+function sendWhatsAppNow() {
+  const ta = document.getElementById('wa-msg-box');
+  const activeKey = (state.waModalSheet && state.waModalSheet.key) || state.activeSheet;
+  const text = ta ? ta.value.trim() : buildWhatsAppText(activeKey);
+  if (!text) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  toast('تم فتح واتساب مع نص التحديث', 'ok');
+}
+function copyWhatsAppText() {
+  const ta = document.getElementById('wa-msg-box');
+  const text = ta ? ta.value.trim() : '';
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast('تم نسخ نص التحديث', 'ok')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text) {
+  const tmp = document.createElement('textarea');
+  tmp.value = text; document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove();
+  toast('تم نسخ نص التحديث', 'ok');
+}
+function pendingCount() {
+  return Object.values(state.entries).flat().filter(e => e.status === 'pending').length;
+}
+function canDelete() {
+  if (!state.user) return false;
+  if (state.user.role === 'admin') return true;
+  if (state.user.role === 'subcontractor') return !!state.allowSubcontractorDelete;
+  return false;
+}
+function toast(msg, type = '') {
+  const box = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
 
-    async function gasPost(payload) {
-      if (!GAS_WEB_APP_URL || state.offlineSim) throw new Error('OFFLINE');
-      const res = await fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, token: GAS_API_TOKEN })
-      });
-      const text = await res.text();
-      let data = null;
-      try { data = JSON.parse(text); } catch { throw new Error('Non-JSON POST: ' + text.slice(0, 120)); }
-      if (!data || !data.ok) throw new Error(data && data.error ? data.error : 'GAS POST error');
-      return data;
-    }
+function openCert(uid) {
+  const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === uid);
+  if (!entry) return;
+  const s = state.sheets.find(x => x.key === state.activeSheet) || state.sheets[0];
+  state.certModal = {
+    uid: entry.uid,
+    sheetLabel: s.label,
+    vessel: s.vessel,
+    unit: 'kg',
+    datedText: `${entry.date} — Aqaba port, Jordan`,
+    checks: {
+      clean: true,
+      rust: true,
+      water: true,
+      residual: true,
+      foreign: true,
+      insects: true
+    },
+    opinion: 'Clean Enough And Dry To Load The Cargo.'
+  };
+  render();
+}
 
-    async function pullSyncFromSheets(sheetKey, silent = false) {
-      const key = sheetKey || state.activeSheet;
-      try {
-        const snap = await gasGet({ action: 'sync', sheet: key });
-        const sObj = state.sheets.find(x => x.key === key);
-        if (sObj) {
-          if (snap.vessel) sObj.vessel = snap.vessel;
-          if (snap.bl !== undefined) sObj.bl = Number(snap.bl) || 0;
-          if (snap.status) sObj.status = snap.status;
-        }
-        const pendingLocal = (state.entries[key] || []).filter(e => e.status === 'pending');
-        const pendingDelUids = new Set((state.pendingDeletions || []).filter(d => d.sheet === key).map(d => d.uid));
-        const remoteList = (snap.entries || []).filter(r => !pendingDelUids.has(r.uid)).map(r => ({
-          uid: r.uid, id: r.id, date: r.date, shift: r.shift, truck: r.truck, driver: r.driver, card: r.card,
-          wb: r.wb, wa: r.wa, net: r.net, fleet: r.fleet, emp: r.emp, imageUrl: r.imageUrl || '', img: '', status: 'synced'
-        }));
-        const merged = [...remoteList];
-        pendingLocal.forEach(p => { if (!merged.some(m => m.uid === p.uid)) merged.push(p); });
-        state.entries[key] = merged;
-        recalc(key);
-        state.lastSyncAt = nowStamp();
-        saveState();
-        render();
-        if (!silent) toast(`تمت مطابقة ${key} مع Google Sheets`, 'ok');
-      } catch (err) {
-        if (!silent && String(err.message) !== 'OFFLINE') toast('تعذر السحب: ' + err.message, 'warn');
-      }
-    }
+function renderCertModal() {
+  const c = state.certModal;
+  if (!c) return '';
+  const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === c.uid);
+  if (!entry) return '';
+  const factor = c.unit === 'mt' ? 0.001 : 1;
+  const unitLbl = c.unit === 'mt' ? 'MT' : 'kg';
+  const fmtVal = v => c.unit === 'mt' ? (Number(v) * factor).toFixed(3) : fmtN(v);
+  const qrPayload = encodeURIComponent(`BV|Card:${entry.card}|Truck:${entry.truck}|Net:${entry.net}kg`);
 
-    async function pullUsersAndAttendance() {
-      try {
-        const uRes = await gasGet({ action: 'users' });
-        if (Array.isArray(uRes.users) && uRes.users.length) state.users = uRes.users;
-      } catch {}
-      try {
-        const empName = state.user ? state.user.name : '';
-        const aRes = await gasGet({ action: 'attendance', emp: state.user && state.user.role === 'admin' ? '' : empName });
-        if (Array.isArray(aRes.records)) state.attendance = aRes.records;
-      } catch {}
-      saveState();
-      render();
-    }
+  return `
+    <div class="modal cert-print-host" onclick="state.certModal=null;render()">
+      <div class="cert-modal-box" onclick="event.stopPropagation()">
+        <div class="cert-close-hd" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:rtl">
+          <strong style="color:var(--navy-900)">معاينة شهادة فحص ووزن السيارة</strong>
+          <button type="button" class="mini-btn" onclick="state.certModal=null;render()">✕ إغلاق</button>
+        </div>
 
-    function buildWhatsAppText(key, exportedFilename = '') {
-      const s = state.sheets.find(x => x.key === key) || state.sheets[0], st = sheetStats(s.key);
-      const lines = [
-        `📢 ${s.waName} Update (${s.label})`,
-        `🚢 Vessel: ${s.vessel}`,
-        `📌 Status: ${isSheetCompleted(s, st) ? 'مكتمل ✅' : 'تحت التحميل ⏳'}`,
-        `⏱ Update Time: ${nowStamp()}`,
-        `🚚 Trucks Count: ${st.count}`,
-        `⚖️ SUM Of ${s.waName}: ${fmtT(st.cur)} Ton`,
-        `📄 B/L: ${fmtT(s.bl)} Ton`,
-        `⏳ Remaining: ${fmtT(st.rem)} Ton`
-      ];
-      if (exportedFilename) lines.push(`📎 File: ${exportedFilename}`);
-      return lines.join('\n');
-    }
+        <div class="cert-controls" style="direction:rtl;background:var(--surface-muted);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px">
+          <div class="grid2">
+            <div class="field">
+              <label class="lbl">وحدة الوزن في الشهادة</label>
+              <select class="inp" style="min-height:38px;font-size:13px" onchange="state.certModal.unit=this.value;render()">
+                <option value="kg" ${c.unit==='kg'?'selected':''}>كغم (kg)</option>
+                <option value="mt" ${c.unit==='mt'?'selected':''}>طن متري (MT)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="lbl">اسم الباخرة</label>
+              <input class="inp" style="min-height:38px;font-size:13px" value="${c.vessel}" oninput="state.certModal.vessel=this.value">
+            </div>
+          </div>
+          <div class="cert-checks">
+            <label><input type="checkbox" ${c.checks.clean?'checked':''} onchange="state.certModal.checks.clean=this.checked;render()"> Internal surface visually clean</label>
+            <label><input type="checkbox" ${c.checks.rust?'checked':''} onchange="state.certModal.checks.rust=this.checked;render()"> No rust/corrosion</label>
+            <label><input type="checkbox" ${c.checks.water?'checked':''} onchange="state.certModal.checks.water=this.checked;render()"> No free water inside</label>
+            <label><input type="checkbox" ${c.checks.residual?'checked':''} onchange="state.certModal.checks.residual=this.checked;render()"> No residual product</label>
+            <label><input type="checkbox" ${c.checks.foreign?'checked':''} onchange="state.certModal.checks.foreign=this.checked;render()"> No foreign materials</label>
+            <label><input type="checkbox" ${c.checks.insects?'checked':''} onchange="state.certModal.checks.insects=this.checked;render()"> No insects</label>
+          </div>
+        </div>
 
-    function openWhatsAppModal(key, exportedFilename = '') { state.waModalSheet = { key: key || state.activeSheet, filename: exportedFilename }; render(); }
-    function sendWhatsAppNow() { const ta = document.getElementById('wa-msg-box'); const text = ta ? ta.value.trim() : ''; if (!text) return; if (navigator.share) navigator.share({ title: 'BV Port Update', text }).catch(() => {}); else fallbackCopy(text); }
-    function copyWhatsAppText() { const ta = document.getElementById('wa-msg-box'); const text = ta ? ta.value.trim() : ''; if (!text) return; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => toast('تم نسخ نص التحديث', 'ok')).catch(() => fallbackCopy(text)); else fallbackCopy(text); }
-    function fallbackCopy(text) { const tmp = document.createElement('textarea'); tmp.value = text; document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove(); toast('تم نسخ نص التحديث', 'ok'); }
-    function pendingCount() { return Object.values(state.entries).flat().filter(e => e.status === 'pending').length + (state.pendingDeletions || []).length; }
-    function canDelete() { return state.user && (state.user.role === 'admin' || (state.user.role === 'subcontractor' && state.allowSubcontractorDelete)); }
-    function toast(msg, type = '') { const box = document.getElementById('toasts'), el = document.createElement('div'); el.className = 'toast ' + type; el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 4200); }
+        <div class="cert-sheet" id="cert-sheet-area">
+          <div class="cert-top">
+            <div>
+              <div style="font-size:19px;font-weight:900;color:#112b42">BUREAU VERITAS</div>
+              <div style="font-size:12.5px;font-weight:700;color:#475569">Tanker Inspection &amp; Weighbridge Certificate</div>
+              <div style="font-size:11.5px;color:#64748b;margin-top:4px">Vessel: <strong>${c.vessel}</strong> • Cargo: <strong>${c.sheetLabel}</strong></div>
+            </div>
+            <div class="cert-brand-qr">
+              ${logoHtml('bv-cert-logo')}
+              <img class="bv-cert-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${qrPayload}" alt="QR" crossorigin="anonymous" onerror="this.style.display='none'">
+            </div>
+          </div>
 
-    function openCert(uid) {
-      const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === uid);
-      if (!entry) return;
-      const s = state.sheets.find(x => x.key === state.activeSheet) || state.sheets[0];
-      state.certModal = { uid: entry.uid, sheetLabel: s.label, vessel: s.vessel, unit: 'kg', datedText: `${entry.date} — Aqaba port, Jordan`, checks: { clean: true, rust: true, water: true, residual: true, foreign: true, insects: true }, opinion: 'Clean Enough And Dry To Load The Cargo.' };
-      render();
-    }
+          <table class="cert-tbl">
+            <tr><th>Truck Number</th><td><strong>${entry.truck}</strong></td></tr>
+            <tr><th>Driver Name</th><td>${entry.driver}</td></tr>
+            <tr><th>Weighbridge Ticket Number</th><td><strong>${entry.card}</strong></td></tr>
+            <tr><th>Weight before</th><td>${fmtVal(entry.wb)} ${unitLbl}</td></tr>
+            <tr><th>Weight after</th><td>${fmtVal(entry.wa)} ${unitLbl}</td></tr>
+            <tr><th>Net Weight Loaded</th><td><strong>${fmtVal(entry.net)} ${unitLbl}</strong></td></tr>
+          </table>
 
-    function printCertSheet() {
-      const sheetEl = document.getElementById('cert-print-sheet');
-      if (!sheetEl) return;
-      const oldLayer = document.querySelector('.print-only-cert-layer');
-      if (oldLayer) oldLayer.remove();
-      const layer = document.createElement('div');
-      layer.className = 'print-only-cert-layer';
-      layer.appendChild(sheetEl.cloneNode(true));
-      document.body.appendChild(layer);
-      window.print();
-      setTimeout(() => { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 600);
-    }
+          <div style="font-size:12.5px;font-weight:800;color:#112b42;margin-bottom:4px">Tanker Inspection:</div>
+          <div style="font-size:12px;line-height:1.65">
+            ${c.checks.clean ? '✓' : '☐'} Internal surface visually clean &nbsp;•&nbsp;
+            ${c.checks.rust ? '✓' : '☐'} No rust/corrosion &nbsp;•&nbsp;
+            ${c.checks.water ? '✓' : '☐'} No free water inside<br>
+            ${c.checks.residual ? '✓' : '☐'} No residual product &nbsp;•&nbsp;
+            ${c.checks.foreign ? '✓' : '☐'} No foreign materials &nbsp;•&nbsp;
+            ${c.checks.insects ? '✓' : '☐'} No insects
+          </div>
 
-    function renderCertModal() {
-      const cm = state.certModal;
-      if (!cm) return '';
-      const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === cm.uid);
-      if (!entry) return '';
-      const s = state.sheets.find(x => x.key === state.activeSheet) || state.sheets[0];
-      const certNo = `BV-AQB-${s.label}-${String(entry.id).padStart(4, '0')}`;
-      const qrUrl = makeLocalQrSvgDataUrl(`${certNo}|${entry.truck}|${entry.card}|${entry.net}`);
-      const unitKg = cm.unit === 'kg';
-      const fmtW = v => unitKg ? `${fmtN(v)} kg` : `${fmtT(v / 1000)} MT`;
-      const chkList = [
-        ['clean', 'Clean & swept'], ['rust', 'No loose rust/flakes'],
-        ['water', 'Dry / no water'], ['residual', 'No previous cargo residue'],
-        ['foreign', 'No foreign matter'], ['insects', 'Free of insects/odour']
-      ];
-      return `<div class="modal" onclick="state.certModal=null;render()"><div class="cert-modal-box" onclick="event.stopPropagation()"><div id="cert-print-sheet" class="cert-sheet"><div><div class="cert-banner"><div class="cert-brand-pair">${logoHtml('cert-bv-logo')}<div><div style="font-size:15px;font-weight:900">BUREAU VERITAS</div><div style="font-size:11px;color:#475569">Aqaba Branch — Jordan</div></div></div><div style="flex:1"><div style="font-size:18px;font-weight:900;letter-spacing:.3px">CERTIFICATE OF INSPECTION</div><div style="font-size:12px;opacity:.88">Truck Cleanliness & Weighbridge Verification</div><div style="font-size:11.5px;margin-top:4px">Cert No: <strong>${certNo}</strong></div></div><div class="cert-qr-box"><img src="${qrUrl}" alt="QR"></div></div><div class="cert-meta-strip"><div class="cert-meta-card"><span>Commodity</span><strong>${s.waName} (${s.label})</strong></div><div class="cert-meta-card"><span>Vessel</span><strong>${cm.vessel}</strong></div><div class="cert-meta-card"><span>Date & Location</span><strong>${cm.datedText}</strong></div></div><table class="cert-tbl"><tr><th>Entry ID / UID</th><td>#${entry.id} — <span class="ltr">${entry.uid}</span></td></tr><tr><th>Truck Plate No.</th><td>${entry.truck} (${entry.fleet === 'ettehad' ? 'Ettehad' : 'Private'})</td></tr><tr><th>Driver Name</th><td>${entry.driver}</td></tr><tr><th>Weighbridge Card No.</th><td>${entry.card}</td></tr><tr><th>Gross / Tare Weight</th><td>${fmtW(entry.wa)} / ${fmtW(entry.wb)}</td></tr><tr><th>Net Cargo Weight</th><td><strong>${fmtW(entry.net)}</strong></td></tr><tr><th>Shift / Inspector</th><td>Shift ${entry.shift} — ${entry.emp}</td></tr></table><div class="cert-insp-box"><div style="font-weight:800;color:#112b42;font-size:13.5px">Inspection Checklist</div><div class="cert-checks">${chkList.map(([k,l])=>`<label><input type="checkbox" ${cm.checks[k]?'checked':''} onchange="state.certModal.checks.${k}=this.checked">${l}</label>`).join('')}</div><div class="cert-opinion">Opinion: ${cm.opinion}</div></div></div><div class="cert-footer"><div>Issued electronically by Bureau Veritas Port Operations System.<br>Drive Evidence: ${entry.imageUrl ? `<a href="${entry.imageUrl}" target="_blank" rel="noopener">${entry.imageUrl}</a>` : 'Pending / Not attached'}</div><div class="cert-seal">BV VERIFIED<br>AQABA PORT</div></div></div><div class="cert-actions"><button type="button" class="btn-main" style="flex:1" onclick="printCertSheet()">🖨 طباعة / حفظ PDF (A4)</button><button type="button" class="btn-out" style="width:auto;padding:0 16px" onclick="state.certModal.unit=state.certModal.unit==='kg'?'mt':'kg';render()">تبديل الوحدة (${unitKg?'MT':'kg'})</button><button type="button" class="btn-out" style="width:auto;padding:0 16px" onclick="state.certModal=null;render()">إغلاق</button></div></div></div>`;
-    }
+          <div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border-left:3px solid #112b42;font-size:12px;font-weight:700">
+            Opinion: ${c.opinion}
+          </div>
 
-    async function compressDataUrl(dataUrl, maxWidth = 1024, quality = 0.65) {
-      if (!dataUrl || dataUrl.startsWith('data:image/svg+xml')) return dataUrl;
-      return new Promise(resolve => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / (img.width || maxWidth));
-          const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(img.width * scale));
-          c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
+          <div class="cert-note">
+            Based on our visual inspection only at Aqaba port, Jordan. Information regarding previous cargoes, tank coatings and cleaning methods cannot be guaranteed as accurate by Bureau Veritas.
+            <div style="margin-top:6px;font-weight:700;color:#112b42">Dated on ${c.datedText} — Inspector: ${entry.emp}</div>
+          </div>
+        </div>
 
-    async function runSync() {
-      if (state.syncing) return;
-      state.syncing = true;
-      render();
-      try {
-        // 1) معالجة طابور الحذف المعلق
-        const remainingDels = [];
-        for (const d of (state.pendingDeletions || [])) {
-          try {
-            await gasPost({ action: 'delete_entry', ...d });
-          } catch {
-            remainingDels.push(d);
-          }
-        }
-        state.pendingDeletions = remainingDels;
+        <div class="cert-actions">
+          <button type="button" class="btn-main" style="flex:1;min-width:160px" onclick="window.print()">🖨 طباعة / حفظ PDF</button>
+          <button type="button" class="btn-main wa" style="flex:1;min-width:160px" onclick="openCertWhatsApp()">💬 إرسال الشهادة واتساب</button>
+        </div>
+      </div>
+    </div>`;
+}
 
-        // 2) إرسال النقلات المعلقة
-        for (const [k, arr] of Object.entries(state.entries)) {
-          for (const e of arr) {
-            if (e.status !== 'pending') continue;
-            try {
-              const res = await gasPost({
-                action: 'add_entry',
-                sheet: k,
-                emp: e.emp,
-                username: state.user ? state.user.u : '',
-                entry: {
-                  uid: e.uid, date: e.date, shift: e.shift, truck: e.truck, driver: e.driver,
-                  card: e.card, wb: e.wb, wa: e.wa, fleet: e.fleet, emp: e.emp,
-                  imageBase64: e._uploadPhoto || ''
-                }
-              });
-              e.status = 'synced';
-              e._uploadPhoto = '';
-              if (res.imageUrl) e.imageUrl = res.imageUrl;
-            } catch (err) {
-              toast('فشل إرسال نقلة ' + e.truck + ': ' + err.message, 'err');
-            }
-          }
-        }
-        await pullSyncFromSheets(state.activeSheet, true);
-        state.lastSyncAt = nowStamp();
-        saveState();
-      } finally {
-        state.syncing = false;
-        render();
-      }
-    }
+function openCertWhatsApp() {
+  const c = state.certModal;
+  if (!c) return;
+  const entry = (state.entries[state.activeSheet] || []).find(e => e.uid === c.uid);
+  if (!entry) return;
+  const factor = c.unit === 'mt' ? 0.001 : 1;
+  const unitLbl = c.unit === 'mt' ? 'MT' : 'kg';
+  const fmtVal = v => c.unit === 'mt' ? (Number(v) * factor).toFixed(3) : fmtN(v);
+  const fileName = `BV_Cert_Card${sanitizeFilePart(entry.card)}_Truck${sanitizeFilePart(entry.truck)}.pdf`;
+  const waText = [
+    `BV Certificate (${fileName})`,
+    `Vessel: ${c.vessel} | Cargo: ${c.sheetLabel}`,
+    `Ticket: #${entry.card} | Truck: ${entry.truck} | Driver: ${entry.driver}`,
+    `Before: ${fmtVal(entry.wb)} ${unitLbl} | After: ${fmtVal(entry.wa)} ${unitLbl} | Net: ${fmtVal(entry.net)} ${unitLbl}`,
+    `Opinion: ${c.opinion}`
+  ].join('\n');
 
-    function roleLabel(r) { return r === 'admin' ? 'مشرف (Admin)' : r === 'viewer' ? 'إدارة / عرض فقط (Viewer)' : 'مقاول فرعي (Subcontractor)'; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(waText), '_blank', 'noopener,noreferrer');
+  toast('تم فتح واتساب — أرفق ملف PDF بعد حفظه', 'ok');
+}
 
-    function renderLogin() {
-      return `<div class="login-bg"><div style="text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px"><div class="logo-box" style="width:76px;height:76px;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.3)">${logoHtml()}</div><h1 style="margin:0;font-size:22px;font-weight:800">Bureau Veritas</h1><p style="margin:0;font-size:13px;opacity:.85">تحميل الميناء — سكر • قمح • صويا • ذرة</p></div><form class="login-card" onsubmit="doLogin(event)"><div class="card-hd" style="margin:0"><h2 class="card-title">تسجيل دخول</h2><span class="badge b-navy">Google Sheets Sync</span></div><div class="field"><label class="lbl">اسم المستخدم</label><input id="lu" class="inp" dir="ltr" value="subcontractor"></div><div class="field"><label class="lbl">كلمة المرور</label><input id="lp" class="inp" type="password" dir="ltr" value="1234"></div><button class="btn-main" type="submit">دخول إلى النظام</button><div style="background:var(--navy-50);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;color:var(--text-secondary);font-weight:600;">تجربة سريعة للأدوار:<div class="quick-btns"><button type="button" onclick="quickLogin('admin','1234')">Admin</button><button type="button" onclick="quickLogin('subcontractor','1234')">Subcontractor</button><button type="button" onclick="quickLogin('viewer','1234')">Viewer</button></div></div></form></div>`;
-    }
+async function compressDataUrl(dataUrl, maxWidth = 1280, quality = 0.72) {
+  if (!dataUrl || dataUrl.startsWith('data:image/svg+xml')) return dataUrl;
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', quality));
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
 
-    function renderEntry() {
-      if (state.user.role === 'viewer') return `<div class="card" style="text-align:center;padding:26px"><span class="badge b-navy" style="margin-bottom:8px">صلاحية عرض فقط</span><h2 class="card-title" style="justify-content:center;margin-bottom:6px">حساب الإدارة (Viewer)</h2><p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary)">هذا الحساب مخصص للمتابعة والتقارير فقط.</p><button type="button" class="btn-main" onclick="state.tab='summary';render()">الذهاب إلى الملخص والتقارير</button></div>`;
-      const s = state.sheets.find(x => x.key === state.activeSheet), st = sheetStats(s.key), sc = shiftNow();
-      const wb = Number(state.draftWB), wa = Number(state.draftWA), both = state.draftWB !== '' && state.draftWA !== '', valid = both && wb > 0 && wa > wb, bad = both && !valid, net = valid ? wa - wb : 0;
-      return `<form class="card" onsubmit="submitEntry(event)"><div class="card-hd"><h2 class="card-title">نقلة جديدة — ${s.label}</h2><span class="badge b-navy">${s.vessel !== '—' ? s.vessel : 'بدون باخرة'}</span></div><div class="auto-strip"><div class="auto-box"><span class="auto-lbl">ID</span><span class="auto-val ltr">#${st.count + 1}</span></div><div class="auto-box"><span class="auto-lbl">الوقت الآن</span><span class="auto-val ltr" id="live-clk">${clockNow()}</span></div><div class="auto-box"><span class="auto-lbl">الشفت</span><span class="auto-val ${sc===1?'s1':'s2'}">كود ${sc} (${sc===1?'A':'B'})</span></div></div><div class="grid2"><div class="field"><label class="lbl">رقم السيارة *</label><input class="inp num" inputmode="numeric" value="${state.draftTruck}" oninput="state.draftTruck=this.value"></div><div class="field"><label class="lbl">رقم كرت القبان *</label><input class="inp num" inputmode="numeric" value="${state.draftCard}" oninput="state.draftCard=this.value"></div><div class="field full"><label class="lbl">اسم السائق *</label><input class="inp" value="${state.draftDriver}" oninput="state.draftDriver=this.value"></div><div class="field"><label class="lbl">الوزن قبل (كغم) *</label><input class="inp num ${bad?'err':''}" type="number" inputmode="numeric" value="${state.draftWB}" oninput="state.draftWB=this.value;updateNet()"></div><div class="field"><label class="lbl">الوزن بعد (كغم) *</label><input class="inp num ${bad?'err':''}" type="number" inputmode="numeric" value="${state.draftWA}" oninput="state.draftWA=this.value;updateNet()"></div><div id="net-box" class="net-box ${valid?'valid':bad?'bad':''}"><div><div style="font-size:12px;font-weight:700">الوزن الصافي</div><div style="font-size:11px;color:var(--text-muted)">المجموع المتوقع: <bdi class="ltr">${fmtT(st.cur + net/1000)}</bdi> طن</div></div><div class="net-val">${bad?'الوزن بعد لازم أكبر!':`<bdi class="ltr">${fmtN(net)}</bdi> كغم`}</div></div><div class="field full"><div class="seg"><button type="button" class="${state.draftFleet==='ettehad'?'act-e':''}" onclick="state.draftFleet='ettehad';render()">${state.draftFleet==='ettehad'?'✓ ':''}الاتحاد (Ettehad)</button><button type="button" class="${state.draftFleet==='private'?'act-p':''}" onclick="state.draftFleet='private';render()">${state.draftFleet==='private'?'✓ ':''}خاص (Private)</button></div></div><div class="field full">${state.draftPhoto?`<div class="photo-prev"><img src="${state.draftPhoto}"><div class="photo-bar"><span>جاهزة للرفع إلى Drive</span><button type="button" onclick="state.draftPhoto='';render()">حذف</button></div></div>`:`<div class="photo-row"><button type="button" class="photo-btn" onclick="document.getElementById('cam-inp').click()">📷 تصوير الكرت</button><button type="button" class="photo-btn sec" onclick="document.getElementById('gal-inp').click()">🖼 من المعرض</button></div><input id="cam-inp" type="file" accept="image/*" capture="environment" hidden onchange="pickImg(this)"><input id="gal-inp" type="file" accept="image/*" hidden onchange="pickImg(this)">`}</div></div>${state.formErr?`<div class="err-box">${state.formErr}</div>`:''}<div style="margin-top:12px"><button type="submit" class="btn-main ${state.offlineSim?'amber':''}">${state.offlineSim?'حفظ في طابور بدون نت':'حفظ وإرسال إلى Google Sheets'}</button></div></form>`;
-    }
+function savePhotoLocally(dataUrl, sheetKey, card, truck) {
+  if (!dataUrl || dataUrl.startsWith('data:image/svg+xml')) return;
+  const cleanSheet = sanitizeFilePart(sheetKey || 'cargo');
+  const cleanCard = sanitizeFilePart(card || '0');
+  const cleanTruck = sanitizeFilePart(truck || '0');
+  const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+  const fileName = `Image_${cleanSheet}_Card${cleanCard}_Truck${cleanTruck}_${stamp}.jpg`;
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 
-    function updateNet() {
-      const wb = Number(state.draftWB), wa = Number(state.draftWA), both = state.draftWB !== '' && state.draftWA !== '', valid = both && wb > 0 && wa > wb, bad = both && !valid, net = valid ? wa - wb : 0, st = sheetStats(state.activeSheet);
-      const box = document.getElementById('net-box');
-      if (!box) return;
-      box.className = 'net-box ' + (valid ? 'valid' : bad ? 'bad' : '');
-      box.innerHTML = `<div><div style="font-size:12px;font-weight:700">الوزن الصافي</div><div style="font-size:11px;color:var(--text-muted)">المجموع المتوقع: <bdi class="ltr">${fmtT(st.cur + net/1000)}</bdi> طن</div></div><div class="net-val">${bad?'الوزن بعد لازم أكبر!':`<bdi class="ltr">${fmtN(net)}</bdi> كغم`}</div>`;
-    }
-
-    function renderList() {
-      const st = sheetStats(state.activeSheet), q = state.search.trim().toLowerCase(), delAllowed = canDelete();
-      const filtered = [...st.list].reverse().filter(e => {
-        if (state.filter === 's1' && e.shift !== 1) return false;
-        if (state.filter === 's2' && e.shift !== 2) return false;
-        if (state.filter === 'et' && e.fleet !== 'ettehad') return false;
-        if (state.filter === 'pr' && e.fleet !== 'private') return false;
-        if (state.filter === 'pend' && e.status !== 'pending') return false;
-        if (!q) return true;
-        return e.truck.includes(q) || e.card.includes(q) || e.driver.toLowerCase().includes(q) || String(e.id) === q;
-      });
-      const pCnt = st.list.filter(e => e.status === 'pending').length;
-      return `<input class="inp" style="min-height:42px;font-size:13.5px" placeholder="بحث برقم السيارة، الكرت، السائق، أو ID..." value="${state.search}" oninput="state.search=this.value;render()"><div class="pills">${[['all',`الكل (${st.count})`],...(pCnt?[['pend',`بالانتظار (${pCnt})`]]:[]),['s1','شفت 1'],['s2','شفت 2'],['et','اتحاد'],['pr','خاص']].map(([k,l])=>`<button type="button" class="pill ${state.filter===k?'active':''}" onclick="state.filter='${k}';render()">${l}</button>`).join('')}</div>${filtered.map(e => `<div class="entry ${e.status==='pending'?'pending':''}"><div class="entry-hd"><div style="display:flex;align-items:center;gap:8px"><div class="id-box ltr">#${e.id}</div><div><div style="font-size:14.5px;font-weight:800">${e.driver}</div><div style="font-size:11.5px;color:var(--text-muted)">سيارة <strong class="ltr">${e.truck}</strong> • كرت <strong class="ltr">${e.card}</strong></div></div></div><div style="display:flex;gap:4px;flex-wrap:wrap"><span class="badge ${e.fleet==='ettehad'?'b-navy':'b-amber'}">${e.fleet==='ettehad'?'اتحاد':'خاص'}</span><span class="badge ${e.shift===1?'b-teal':'b-amber'}">شفت ${e.shift}</span>${e.status==='pending'?'<span class="badge b-amber">بانتظار النت</span>':''}</div></div><div class="ew-grid"><div><div style="font-size:10.5px;color:var(--text-muted)">قبل</div><div style="font-size:13px;font-weight:800" class="ltr">${fmtN(e.wb)}</div></div><div><div style="font-size:10.5px;color:var(--text-muted)">بعد</div><div style="font-size:13px;font-weight:800" class="ltr">${fmtN(e.wa)}</div></div><div><div style="font-size:10.5px;color:var(--text-muted)">الصافي</div><div style="font-size:13px;font-weight:800;color:var(--green-700)" class="ltr">${fmtN(e.net)}</div></div></div><div class="entry-ft"><div><div>${e.date}</div><div>بواسطة <strong>${e.emp}</strong> • التراكمي <strong class="ltr">${fmtT(e.sum)}</strong> طن</div></div><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="mini-btn cert" onclick="openCert('${e.uid}')">شهادة</button>${e.imageUrl?`<a class="mini-btn" style="text-decoration:none" target="_blank" rel="noopener" href="${e.imageUrl}">صورة Drive</a>`:''}${delAllowed?`<button type="button" class="mini-btn del" onclick="state.delModal='${e.uid}';render()">حذف</button>`:''}</div></div></div>`).join('')}`;
-    }
-
-    function renderSummary() {
-      const s = state.sheets.find(x => x.key === state.activeSheet), st = sheetStats(s.key), pct = s.bl>0?Math.min(100,round2(st.cur/s.bl*100)):0;
-      let ce=0,te=0,cp=0,tp=0,emps={};
-      st.list.forEach(e=>{const t=e.net/1000;if(e.fleet==='ettehad'){ce++;te=round2(te+t);}else{cp++;tp=round2(tp+t);}emps[e.emp]=emps[e.emp]||{c:0,t:0};emps[e.emp].c++;emps[e.emp].t=round2(emps[e.emp].t+t);});
-      return `<div class="card"><div class="card-hd"><h2 class="card-title">ملخص مادة — ${s.label}</h2><span class="badge b-teal">${s.status}</span></div><div style="font-size:12.5px;font-weight:700;color:var(--text-secondary)">الباخرة: <bdi dir="ltr">${s.vessel}</bdi> • البوليصة: <bdi class="ltr">${fmtT(s.bl)}</bdi> طن • المتبقي: <bdi class="ltr">${fmtT(st.rem)}</bdi> طن</div><div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800"><span style="color:var(--teal-700)"><bdi class="ltr">${pct}%</bdi> مكتمل</span><span>عدد السيارات: <bdi class="ltr">${st.count}</bdi></span></div></div><div class="kpi-grid"><div class="kpi"><span class="kpi-lbl">سيارات الاتحاد</span><span class="kpi-val ltr">${fmtT(te)} <small style="font-size:11px">طن</small></span><span style="font-size:11.5px;color:var(--text-secondary)">${ce} نقلة</span></div><div class="kpi"><span class="kpi-lbl">سيارات خاص</span><span class="kpi-val ltr">${fmtT(tp)} <small style="font-size:11px">طن</small></span><span style="font-size:11.5px;color:var(--text-secondary)">${cp} نقلة</span></div></div><div class="card"><h3 class="card-title" style="margin-bottom:4px">تفصيل حسب الموظف</h3>${Object.keys(emps).length===0?'<div style="font-size:12.5px;color:var(--text-muted);padding:8px 0">لا توجد بيانات بعد</div>':Object.entries(emps).map(([n,v])=>`<div class="row"><strong>${n}</strong><strong>${v.c} نقلة • <bdi class="ltr">${fmtT(v.t)}</bdi> طن</strong></div>`).join('')}</div><button type="button" class="btn-main wa" onclick="exportFromSheets('xlsx', true)">⬇ تصدير إكسل جاهز من Google Sheets + واتساب</button><button type="button" class="btn-out" onclick="exportFromSheets('csv', false)">تصدير CSV (احتياطي)</button>`;
-    }
-
-    function renderMyAttendance() {
-      const empName = (state.user && state.user.name) ? state.user.name.trim() : '';
-      const rows = (state.attendance || []).filter(r => state.user.role === 'admin' || String(r.emp || '').trim() === empName);
-      return `<div class="card"><div class="card-hd"><h3 class="card-title">دوامي وإنتاجيتي</h3><span class="badge b-teal">Attendance_Log</span></div><div class="kpi-grid" style="margin-bottom:10px"><div class="kpi"><span class="kpi-lbl">سجلات الدوام</span><span class="kpi-val ltr">${rows.length}</span></div><div class="kpi"><span class="kpi-lbl">ساعات تقديرية</span><span class="kpi-val ltr">${rows.reduce((a,b)=>a+(Number(b.hours)||0),0)}</span></div><div class="kpi"><span class="kpi-lbl">إجمالي النقلات</span><span class="kpi-val ltr">${rows.reduce((a,b)=>a+(Number(b.trips)||0),0)}</span></div><div class="kpi"><span class="kpi-lbl">إجمالي الوزن</span><span class="kpi-val ltr">${fmtT(round2(rows.reduce((a,b)=>a+(Number(b.netTons)||0),0)))} <small style="font-size:11px">طن</small></span></div></div>${rows.length===0?'<div style="font-size:12.5px;color:var(--text-muted);text-align:center;padding:8px 0">لا توجد سجلات دوام بعد — اضغط ↻ للمزامنة</div>':rows.map(r=>`<div class="row"><div><strong class="ltr">${r.date}</strong><div style="font-size:11px;color:var(--text-muted)">${r.emp} • شفت ${r.shift} • ${r.sheet||''}</div></div><div><strong>${r.trips} نقلة • <bdi class="ltr">${fmtT(r.netTons)}</bdi> طن</strong><div style="font-size:11px;color:var(--teal-700);font-weight:700">${r.hours} ساعة</div></div></div>`).join('')}</div>`;
-    }
-
-    function renderAdminPanel() {
-      const s = state.sheets.find(x => x.key === state.activeSheet);
-      return `<div class="card"><div class="pills" style="margin-bottom:10px"><button type="button" class="pill ${state.adminTab==='vessel'?'active':''}" onclick="state.adminTab='vessel';render()">الباخرة والتصفير</button><button type="button" class="pill ${state.adminTab==='users'?'active':''}" onclick="state.adminTab='users';render()">المستخدمون</button><button type="button" class="pill ${state.adminTab==='audit'?'active':''}" onclick="state.adminTab='audit';render()">سجل الحذف (${state.deletionLog.length})</button></div>${state.adminTab==='vessel'?`<form class="grid2" onsubmit="saveVessel(event)"><div class="field full"><label class="lbl">اسم الباخرة لمادة ${s.label}</label><input id="v-name" class="inp" value="${s.vessel}"></div><div class="field"><label class="lbl">البوليصة B/L (طن)</label><input id="v-bl" class="inp num" type="number" step="0.01" value="${s.bl}"></div><div class="field"><label class="lbl">الحالة</label><select id="v-st" class="inp"><option ${s.status==='تحت التحميل'?'selected':''}>تحت التحميل</option><option ${s.status==='جاهز للتحميل'?'selected':''}>جاهز للتحميل</option><option ${s.status==='مكتمل'?'selected':''}>مكتمل</option></select></div><div class="field full"><button type="submit" class="btn-main">حفظ بيانات مادة ${s.label}</button></div></form><div class="reset-box"><div style="font-weight:800;color:var(--red-700);font-size:13.5px;margin-bottom:4px">إعادة ضبط الباخرة / تصفير الشيت (أدمن فقط)</div><div class="grid2"><select id="rst-target" class="inp" style="min-height:40px;font-size:13px"><option value="${s.key}">مادة ${s.label} فقط</option><option value="ALL">كل المواد الأربع</option></select><input id="rst-reason" class="inp" style="min-height:40px;font-size:13px" placeholder="اسم الباخرة المنتهية (اختياري)"><div class="field full"><button type="button" class="btn-out btn-danger" onclick="openResetModal()">تصفير الشيت للباخرة الجديدة</button></div></div></div>`:state.adminTab==='users'?`<div class="row"><div><div style="font-weight:800">السماح للمقاول الفرعي بحذف البيانات</div></div><button type="button" class="sw ${state.allowSubcontractorDelete?'on':''}" onclick="state.allowSubcontractorDelete=!state.allowSubcontractorDelete;saveState();render()"><i></i></button></div>${state.users.map(u=>`<div class="row"><div><div style="font-weight:800">${u.name} <span class="badge b-navy">${u.role}</span></div><div style="font-size:11.5px;color:var(--text-muted)" class="ltr">${u.u}</div></div><span class="badge ${u.active?'b-green':'b-red'}">${u.active?'مفعّل':'موقوف'}</span></div>`).join('')}`:`${state.deletionLog.length===0?'<div style="font-size:12.5px;color:var(--text-muted);padding:12px 0;text-align:center">لم يتم شطب أي بيان حتى الآن</div>':state.deletionLog.map(item=>`<div class="log-item"><div style="display:flex;justify-content:space-between"><strong>${item.type==='RESET_VESSEL'?'تصفير باخرة':'شطب'} بواسطة: ${item.deletedBy}</strong><span class="badge b-red">${item.deletedAt}</span></div><div style="margin-top:4px;color:var(--text-secondary)">المادة: <strong>${item.sheet}</strong> • ID: <b class="ltr">#${item.entryId}</b></div></div>`).join('')}`}</div>`;
-    }
-
-    function renderSettings() {
-      return `<div class="card"><div class="card-hd"><h2 class="card-title">حساب المستخدم الحالي</h2><span class="badge ${state.user.role==='admin'?'b-navy':'b-teal'}">${roleLabel(state.user.role)}</span></div><div class="row"><span style="color:var(--text-secondary);font-weight:700">الاسم</span><strong>${state.user.name}</strong></div><div class="row"><span style="color:var(--text-secondary);font-weight:700">آخر مزامنة</span><strong class="ltr">${state.lastSyncAt||'محلي فقط'}</strong></div><div class="row"><span style="color:var(--text-secondary);font-weight:700">وضع بدون نت (اختبار)</span><button type="button" class="sw ${state.offlineSim?'on':''}" onclick="state.offlineSim=!state.offlineSim;saveState();render()"><i></i></button></div><div style="margin-top:9px"><button type="button" class="btn-out btn-danger" onclick="state.user=null;saveState();render()">تسجيل الخروج</button></div></div>${renderMyAttendance()}${state.user.role==='admin'?renderAdminPanel():''}`;
-    }
-
-    function renderWaModal() {
-      const modalObj = state.waModalSheet || {}, text = buildWhatsAppText(modalObj.key || state.activeSheet, modalObj.filename || '');
-      return `<div class="modal" onclick="state.waModalSheet=null;render()"><div class="modal-box" style="padding:16px" onclick="event.stopPropagation()"><div class="card-hd" style="margin-bottom:8px"><h3 class="card-title">مشاركة تحديث واتساب</h3><button type="button" class="mini-btn" onclick="state.waModalSheet=null;render()">✕</button></div><textarea id="wa-msg-box" class="wa-preview">${text}</textarea><div class="seg" style="margin-top:11px"><button type="button" onclick="copyWhatsAppText()">نسخ النص</button><button type="button" style="background:#16a34a;border-color:#16a34a;color:#fff" onclick="sendWhatsAppNow()">مشاركة</button></div></div></div>`;
-    }
-
-    function render() {
-      const root = document.getElementById('app');
-      if (!state.user) { root.innerHTML = renderLogin(); return; }
-      const s = state.sheets.find(x => x.key === state.activeSheet) || state.sheets[0], st = sheetStats(s.key), pCnt = pendingCount(), visSheets = state.sheets.filter(x => state.enabledSheets.includes(x.key));
-      const delTarget = state.delModal ? (state.entries[state.activeSheet] || []).find(e => e.uid === state.delModal) : null;
-      root.innerHTML = `<div class="shell"><header class="hdr"><div class="hdr-top"><div class="brand"><div class="logo-box">${logoHtml()}</div><div style="min-width:0"><h1>Bureau Veritas</h1><div class="brand-sub">${s.label}: باخرة ${s.vessel} • ${s.status}</div></div></div><div class="hdr-actions"><button type="button" class="chip wa" onclick="openWhatsAppModal('${s.key}')">واتساب</button><button type="button" class="chip ${state.syncing?'sync':state.offlineSim?'off':'on'}" onclick="state.tab='settings';render()"><span class="dot"></span>${state.syncing?'مزامنة...':state.offlineSim?'بدون نت':'متصل'}${pCnt?` (${pCnt})`:''}</button><button type="button" class="icon-btn" title="مزامنة مع الشيت" onclick="runSync()">↻</button></div></div><div class="hv-bar"><div><span class="hv-lbl">البوليصة (طن)</span><span class="hv-val ltr">${fmtT(s.bl)}</span></div><div><span class="hv-lbl">المحمّل حالياً (طن)</span><span class="hv-val teal ltr">${fmtT(st.cur)}</span></div><div><span class="hv-lbl">المتبقي (طن)</span><span class="hv-val ltr ${st.rem>0?'amber':'teal'}">${fmtT(st.rem)}</span></div></div></header>${state.tab!=='settings'?`<div class="sheets-wrap">${visSheets.map(x=>{const xs=sheetStats(x.key);return`<button type="button" class="sheet-pill ${x.key===s.key?'active':''}" onclick="switchSheet('${x.key}')"><span class="sheet-pill-name">${x.label}</span><span class="sheet-pill-vessel">${x.vessel}</span><span class="sheet-pill-sub">${xs.count} نقلة • <bdi class="ltr">${fmtT(xs.cur)}</bdi> طن</span></button>`;}).join('')}</div>`:''}<main>${state.tab==='entry'?renderEntry():state.tab==='list'?renderList():state.tab==='summary'?renderSummary():renderSettings()}</main><nav><button type="button" class="${state.tab==='entry'?'active':''}" onclick="state.tab='entry';render()"><span style="font-size:18px">⊕</span>إدخال نقلة</button><button type="button" class="${state.tab==='list'?'active':''}" onclick="state.tab='list';pullSyncFromSheets(state.activeSheet,true);render()">${pCnt?`<span class="nav-bdg">${pCnt}</span>`:''}<span style="font-size:18px">☰</span>السجل</button><button type="button" class="${state.tab==='summary'?'active':''}" onclick="state.tab='summary';render()"><span style="font-size:18px">▤</span>الملخص</button><button type="button" class="${state.tab==='settings'?'active':''}" onclick="state.tab='settings';pullUsersAndAttendance();render()"><span style="font-size:18px">⚙</span>الإعدادات</button></nav>${state.certModal?renderCertModal():''}${state.waModalSheet?renderWaModal():''}${state.delModal?`<div class="modal" onclick="state.delModal=null;render()"><div class="modal-box" style="padding:16px" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px;color:var(--red-700)">تأكيد شطب البيان #${delTarget?delTarget.id:''}</h3><div class="seg"><button type="button" onclick="state.delModal=null;render()">إلغاء</button><button type="button" style="background:var(--red-600);color:#fff;border-color:var(--red-600)" onclick="confirmDel()">نعم، اشطب</button></div></div></div>`:''}${state.resetModal?`<div class="modal" onclick="state.resetModal=null;render()"><div class="modal-box" style="padding:16px" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px;color:var(--red-700)">تأكيد تصفير الباخرة (${state.resetModal.label})</h3><div class="seg"><button type="button" onclick="state.resetModal=null;render()">إلغاء</button><button type="button" style="background:var(--red-600);color:#fff;border-color:var(--red-600)" onclick="confirmResetVessel()">نعم، صفّر الآن</button></div></div></div>`:''}</div>`;
-    }
-
-    async function switchSheet(key) {
-      state.activeSheet = key;
-      state.formErr = '';
-      render();
-      await pullSyncFromSheets(key, true);
-    }
-
-    function quickLogin(u, p) { document.getElementById('lu').value = u; document.getElementById('lp').value = p; }
-    async function doLogin(e) {
-      e.preventDefault();
-      const u = document.getElementById('lu').value.trim().toLowerCase(), p = document.getElementById('lp').value;
-      const found = state.users.find(x => x.u === u && x.p === p);
-      if (!found || !found.active) { toast('بيانات الدخول غير صحيحة أو الحساب موقوف', 'err'); return; }
-      state.user = found;
-      if (found.role === 'viewer') state.tab = 'summary';
-      saveState();
-      render();
-      await pullUsersAndAttendance();
-      await pullSyncFromSheets(state.activeSheet, true);
-    }
-
-    function pickImg(inp) {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = async () => { state.draftPhoto = await compressDataUrl(r.result); render(); };
-      r.readAsDataURL(f);
-    }
-
-    async function submitEntry(e) {
-      e.preventDefault();
-      if (state.user.role === 'viewer') return;
-      const wb = Number(state.draftWB), wa = Number(state.draftWA);
-      if (!state.draftTruck.trim() || !state.draftCard.trim() || !state.draftDriver.trim() || !(wb > 0 && wa > wb) || !state.draftFleet) {
-        state.formErr = 'تحقق من تعبئة جميع الحقول والأوزان بشكل صحيح';
-        render();
-        return;
-      }
-      state.formErr = '';
-      const uid = makeUid();
-      const newEntry = {
-        uid, id: 0,
-        date: new Date().toISOString().slice(0, 10) + ' ' + clockNow(),
-        shift: shiftNow(), truck: state.draftTruck.trim(), driver: state.draftDriver.trim(), card: state.draftCard.trim(),
-        wb, wa, fleet: state.draftFleet, emp: state.user.name, imageUrl: '', img: '',
-        _uploadPhoto: state.draftPhoto || '', status: 'pending'
-      };
-      state.entries[state.activeSheet].push(newEntry);
-      recalc(state.activeSheet);
-      state.draftTruck=''; state.draftCard=''; state.draftDriver=''; state.draftWB=''; state.draftWA=''; state.draftFleet=''; state.draftPhoto='';
-      saveState();
-      render();
-      await runSync();
-    }
-
-    async function confirmDel() {
-      if (!canDelete()) return;
-      const target = (state.entries[state.activeSheet] || []).find(e => e.uid === state.delModal);
-      if (target) {
-        state.deletionLog.unshift({ type: 'DELETE_ENTRY', deletedBy: state.user.name, role: state.user.role, deletedAt: nowStamp(), sheet: state.activeSheet, entryId: target.id, truck: target.truck, net: target.net });
-        const payload = {
-          sheet: state.activeSheet, uid: target.uid, entryId: target.id,
-          card: target.card, truck: target.truck, net: target.net,
-          deletedBy: state.user.name, role: state.user.role
-        };
-        try {
-          await gasPost({ action: 'delete_entry', ...payload });
-        } catch {
-          state.pendingDeletions.push(payload);
-        }
-      }
-      state.entries[state.activeSheet] = (state.entries[state.activeSheet] || []).filter(e => e.uid !== state.delModal);
-      recalc(state.activeSheet);
-      state.delModal = null;
-      saveState();
-      render();
-      await pullSyncFromSheets(state.activeSheet, true);
-    }
-
-    function openResetModal() {
-      const val = document.getElementById('rst-target').value;
-      const reason = document.getElementById('rst-reason').value.trim();
-      state.resetModal = { target: val, reason, label: val === 'ALL' ? 'كل المواد الأربع' : `مادة ${val}` };
-      render();
-    }
-
-    async function confirmResetVessel() {
-      const targets = state.resetModal.target === 'ALL' ? ['سكر', 'قمح', 'صويا', 'ذرة'] : [state.resetModal.target];
-      const reason = state.resetModal.reason || 'Vessel Reset';
-      targets.forEach(k => {
-        state.deletionLog.unshift({ type: 'RESET_VESSEL', deletedBy: state.user.name, role: state.user.role, deletedAt: nowStamp(), sheet: k, entryId: 'RESET', truck: reason, net: 0 });
-        state.entries[k] = [];
-        recalc(k);
-      });
-      try {
-        await gasPost({ action: 'reset_vessel', targets, reason, deletedBy: state.user.name, role: state.user.role });
-      } catch (err) {
-        toast('تعذر تصفير الشيت: ' + err.message, 'warn');
-      }
-      state.resetModal = null;
-      saveState();
-      render();
-    }
-
-    async function saveVessel(e) {
-      e.preventDefault();
-      const s = state.sheets.find(x => x.key === state.activeSheet);
-      s.vessel = document.getElementById('v-name').value.trim() || '—';
-      s.bl = Number(document.getElementById('v-bl').value) || 0;
-      s.status = document.getElementById('v-st').value;
-      saveState();
-      try {
-        await gasPost({ action: 'update_vessel', sheet: s.key, vessel: s.vessel, bl: s.bl, status: s.status });
-        toast(`تم تحديث مادة ${s.label} في الشيت`, 'ok');
-      } catch (err) {
-        toast(`حُفظ محلياً (فشل الشيت: ${err.message})`, 'warn');
-      }
-      render();
-    }
-
-    async function exportFromSheets(format = 'xlsx', openWa = false) {
-      const key = state.activeSheet;
-      try {
-        toast(`جاري سحب ملف ${format.toUpperCase()} من Google Sheets...`, 'ok');
-        const res = await gasGet({ action: 'export', sheet: key, format });
-        const bin = atob(res.base64);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const blob = new Blob([bytes], { type: res.mimeType || 'application/octet-stream' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = res.fileName || buildExportFilename(key, format);
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        toast(`تم تنزيل ${a.download}`, 'ok');
-        if (openWa) openWhatsAppModal(key, a.download);
-        return;
-      } catch {
-        const st = sheetStats(key), filename = buildExportFilename(key, 'csv');
-        const rows = [['UID','ID','Date','Shift','Truck','Driver','Card','Before','After','Net','Ettehad','Private','SumCargo','SumA','SumB','Employee']];
-        st.list.forEach(e => rows.push([e.uid,e.id,e.date,e.shift,e.truck,e.driver,e.card,e.wb,e.wa,e.net,e.fleet==='ettehad'?1:0,e.fleet==='private'?1:0,e.sum,e.sA,e.sB,e.emp]));
-        const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob), a = document.createElement('a');
-        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        toast(`تم تنزيل نسخة احتياطية ${filename}`, 'warn');
-        if (openWa) openWhatsAppModal(key, filename);
-      }
-    }
-
-    setInterval(() => { const el = document.getElementById('live-clk'); if (el) el.textContent = clockNow(); }, 1000);
+async function runSync() {
+  if (state.syncing || state.offlineSim) {
+    if (state.offlineSim) toast('لا يوجد نت حالياً — النقلات محفوظة بأمان بالطابور', 'warn');
+    return;
+  }
+  const pendings = [];
+  for (const [k, arr] of Object.entries(state.entries)) {
+    arr.forEach(e => { if (e.status === 'pending') pendings.push({ k, e }); });
+  }
+  if (!pendings.length) {
+    toast('كل النقلات محدثة ومزامَنة');
+    return;
+  }
+  state.syncing = true; render();
+  let hadErr = false;
+  for (const p of pendings) {
+    state.lockMsg = `قفل شيت "${p.k}" ومزامنة النقلة...`;
     render();
-  </script>
+    try {
+      const res = await postToGas({
+        action: 'add_entry',
+        sheet: p.k,
+        emp: p.e.emp,
+        username: (state.user && state.user.u) || '',
+        entry: {
+          date: p.e.date,
+          shift: p.e.shift,
+          truck: p.e.truck,
+          driver: p.e.driver,
+          card: p.e.card,
+          wb: p.e.wb,
+          wa: p.e.wa,
+          fleet: p.e.fleet,
+          emp: p.e.emp,
+          username: (state.user && state.user.u) || '',
+          imageBase64: p.e.img && !p.e.img.startsWith('data:image/svg+xml') ? p.e.img : ''
+        }
+      });
+      if (res && res.ok) {
+        p.e.status = 'synced';
+        if (res.id) p.e.id = res.id;
+        if (res.imageUrl) p.e.driveUrl = res.imageUrl;
+      } else {
+        hadErr = true;
+      }
+    } catch {
+      hadErr = true;
+    }
+  }
+  state.lockMsg = ''; state.syncing = false;
+  if (!hadErr) {
+    state.lastSyncAt = nowStamp();
+    toast('تمت المزامنة مع Google Sheet و Drive بنجاح', 'ok');
+  } else {
+    toast('تعذر إرسال بعض النقلات — بقيت بالطابور للمحاولة لاحقاً', 'warn');
+  }
+  saveState();
+  render();
+}
+
+function roleLabel(role) {
+  if (role === 'admin') return 'مشرف (Admin)';
+  if (role === 'viewer') return 'إدارة / عرض فقط (Viewer)';
+  return 'مقاول فرعي (Subcontractor)';
+}
+
+function renderLogin() {
+  return `
+  <div class="login-bg">
+    <div style="text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div class="logo-box" style="width:76px;height:76px;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,.3)">${logoHtml()}</div>
+      <h1 style="margin:0;font-size:22px;font-weight:800;">Bureau Veritas</h1>
+      <p style="margin:0;font-size:13px;opacity:.85;">تحميل الميناء — صويا • ذرة • قمح • سكر</p>
+    </div>
+    <form class="login-card" onsubmit="doLogin(event)">
+      <div class="card-hd" style="margin:0">
+        <h2 class="card-title">تسجيل دخول</h2>
+        <span class="badge b-navy">PWA معاينة</span>
+      </div>
+      <div class="field"><label class="lbl">اسم المستخدم</label><input id="lu" class="inp" dir="ltr" value="subcontractor"></div>
+      <div class="field"><label class="lbl">كلمة المرور</label><input id="lp" class="inp" type="password" dir="ltr" value="1234"></div>
+      <button class="btn-main" type="submit">دخول إلى النظام</button>
+      <div style="background:var(--navy-50);border:1px solid var(--border);border-radius:12px;padding:10px;font-size:12px;color:var(--text-secondary);font-weight:600;">
+        تجربة سريعة للأدوار:
+        <div class="quick-btns">
+          <button type="button" onclick="quickLogin('admin','1234')">Admin</button>
+          <button type="button" onclick="quickLogin('subcontractor','1234')">Subcontractor</button>
+          <button type="button" onclick="quickLogin('viewer','1234')">Viewer</button>
+        </div>
+      </div>
+    </form>
+  </div>`;
+}
+
+function renderEntry() {
+  if (state.user.role === 'viewer') {
+    return `<div class="card" style="text-align:center;padding:26px">
+      <span class="badge b-navy" style="margin-bottom:8px">صلاحية عرض فقط</span>
+      <h2 class="card-title" style="justify-content:center;margin-bottom:6px">حساب الإدارة (Viewer)</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary)">هذا الحساب مخصص للمتابعة والتقارير فقط، ولا يملك صلاحية إدخال أو حذف النقلات.</p>
+      <button type="button" class="btn-main" onclick="state.tab='summary';render()">الذهاب إلى الملخص والتقارير</button>
+    </div>`;
+  }
+  const s = state.sheets.find(x => x.key === state.activeSheet);
+  const st = sheetStats(s.key);
+  const sc = shiftNow();
+  const wb = Number(state.draftWB), wa = Number(state.draftWA);
+  const both = state.draftWB !== '' && state.draftWA !== '';
+  const valid = both && wb > 0 && wa > wb;
+  const bad = both && !valid;
+  const net = valid ? wa - wb : 0;
+  return `
+  <form class="card" onsubmit="submitEntry(event)">
+    <div class="card-hd">
+      <h2 class="card-title">نقلة جديدة — ${s.label}</h2>
+      <span class="badge b-navy">${s.vessel !== '—' ? s.vessel : 'بدون باخرة'}</span>
+    </div>
+    <div class="auto-strip">
+      <div class="auto-box"><span class="auto-lbl">ID (أوتوماتيك)</span><span class="auto-val ltr">#${st.count + 1}</span></div>
+      <div class="auto-box"><span class="auto-lbl">الوقت الآن</span><span class="auto-val ltr" id="live-clk">${clockNow()}</span></div>
+      <div class="auto-box"><span class="auto-lbl">الشفت (${sc === 1 ? 'صباحي' : 'مسائي'})</span><span class="auto-val ${sc === 1 ? 's1' : 's2'}">كود ${sc} (${sc === 1 ? 'A' : 'B'})</span></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label class="lbl">رقم السيارة *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 198282" value="${state.draftTruck}" oninput="state.draftTruck=this.value"></div>
+      <div class="field"><label class="lbl">رقم كرت القبان *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 706504" value="${state.draftCard}" oninput="state.draftCard=this.value"></div>
+      <div class="field full"><label class="lbl">اسم السائق *</label><input class="inp" placeholder="أدخل اسم السائق" value="${state.draftDriver}" oninput="state.draftDriver=this.value"></div>
+      <div class="field"><label class="lbl">الوزن قبل (كغم) *</label><input class="inp num ${bad?'err':''}" type="number" inputmode="numeric" placeholder="21500" value="${state.draftWB}" oninput="state.draftWB=this.value;updateNet()"></div>
+      <div class="field"><label class="lbl">الوزن بعد (كغم) *</label><input class="inp num ${bad?'err':''}" type="number" inputmode="numeric" placeholder="61500" value="${state.draftWA}" oninput="state.draftWA=this.value;updateNet()"></div>
+      <div id="net-box" class="net-box ${valid?'valid':bad?'bad':''}">
+        <div><div style="font-size:12px;font-weight:700;color:var(--text-secondary)">الوزن الصافي (أوتوماتيك)</div><div style="font-size:11px;color:var(--text-muted);font-weight:600">المجموع المتوقع: <bdi class="ltr">${fmtT(st.cur + net/1000)}</bdi> طن</div></div>
+        <div style="text-align:left">${bad ? `<div class="net-val">الوزن بعد لازم أكبر!</div>` : `<div class="net-val"><bdi class="ltr">${fmtN(net)}</bdi> <span style="font-size:12px">كغم</span></div>${valid ? `<div style="font-size:11.5px;font-weight:700;color:var(--teal-700)"><bdi class="ltr">${fmtT(net/1000)}</bdi> طن</div>` : ''}`}</div>
+      </div>
+      <div class="field full">
+        <div class="lbl">نوع النقل (اتحاد / خاص) *</div>
+        <div class="seg">
+          <button type="button" class="${state.draftFleet==='ettehad'?'act-e':''}" onclick="state.draftFleet='ettehad';render()">${state.draftFleet==='ettehad'?'✓ ':''}الاتحاد (Ettehad)</button>
+          <button type="button" class="${state.draftFleet==='private'?'act-p':''}" onclick="state.draftFleet='private';render()">${state.draftFleet==='private'?'✓ ':''}خاص (Private)</button>
+        </div>
+      </div>
+      <div class="field full">
+        <div class="lbl">صورة كرت القبان</div>
+        ${state.draftPhoto ? `<div class="photo-prev"><img src="${state.draftPhoto}"><div class="photo-bar"><span>تم إرفاق الصورة وحفظها</span><button type="button" onclick="state.draftPhoto='';render()">حذف</button></div></div>` :
+        `<div class="photo-row"><button type="button" class="photo-btn" onclick="document.getElementById('cam-inp').click()">📷 تصوير بالكاميرا</button><button type="button" class="photo-btn sec" onclick="state.draftPhoto=sampleCard(state.draftCard||'709001',state.draftTruck||'99100',Number(state.draftWB)||22000,Number(state.draftWA)||60000);render()">صورة تجريبية</button></div><input id="cam-inp" type="file" accept="image/*" capture="environment" hidden onchange="pickImg(this)">`}
+      </div>
+    </div>
+    ${state.formErr ? `<div class="err-box">${state.formErr}</div>` : ''}
+    <div style="margin-top:12px"><button type="submit" class="btn-main ${state.offlineSim?'amber':''}">${state.offlineSim?'حفظ في طابور بدون نت':'حفظ وإرسال النقلة'}</button></div>
+  </form>`;
+}
+
+function updateNet() {
+  const wb = Number(state.draftWB), wa = Number(state.draftWA);
+  const both = state.draftWB !== '' && state.draftWA !== '';
+  const valid = both && wb > 0 && wa > wb;
+  const bad = both && !valid;
+  const net = valid ? wa - wb : 0;
+  const st = sheetStats(state.activeSheet);
+  const box = document.getElementById('net-box');
+  if (!box) return;
+  box.className = 'net-box ' + (valid ? 'valid' : bad ? 'bad' : '');
+  box.innerHTML = `<div><div style="font-size:12px;font-weight:700;color:var(--text-secondary)">الوزن الصافي (أوتوماتيك)</div><div style="font-size:11px;color:var(--text-muted);font-weight:600">المجموع المتوقع: <bdi class="ltr">${fmtT(st.cur + net/1000)}</bdi> طن</div></div><div style="text-align:left">${bad ? `<div class="net-val">الوزن بعد لازم أكبر!</div>` : `<div class="net-val"><bdi class="ltr">${fmtN(net)}</bdi> <span style="font-size:12px">كغم</span></div>${valid ? `<div style="font-size:11.5px;font-weight:700;color:var(--teal-700)"><bdi class="ltr">${fmtT(net/1000)}</bdi> طن</div>` : ''}`}</div>`;
+}
+
+function renderList() {
+  const st = sheetStats(state.activeSheet);
+  const q = state.search.trim().toLowerCase();
+  const delAllowed = canDelete();
+  const filtered = [...st.list].reverse().filter(e => {
+    if (state.filter === 's1' && e.shift !== 1) return false;
+    if (state.filter === 's2' && e.shift !== 2) return false;
+    if (state.filter === 'et' && e.fleet !== 'ettehad') return false;
+    if (state.filter === 'pr' && e.fleet !== 'private') return false;
+    if (state.filter === 'pend' && e.status !== 'pending') return false;
+    if (!q) return true;
+    return e.truck.includes(q) || e.card.includes(q) || e.driver.toLowerCase().includes(q) || String(e.id) === q;
+  });
+  const pCnt = st.list.filter(e => e.status === 'pending').length;
+  return `
+    <input class="inp" style="min-height:42px;font-size:13.5px" placeholder="بحث برقم السيارة، الكرت، السائق، أو ID..." value="${state.search}" oninput="state.search=this.value;render()">
+    <div class="pills">
+      ${[['all',`الكل (${st.count})`],...(pCnt?[['pend',`بالانتظار (${pCnt})`]]:[]),['s1','شفت 1'],['s2','شفت 2'],['et','اتحاد'],['pr','خاص']].map(([k,l])=>`<button type="button" class="pill ${state.filter===k?'active':''}" onclick="state.filter='${k}';render()">${l}</button>`).join('')}
+    </div>
+    ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;padding:28px">لا توجد نقلات مطابقة في مادة ${state.activeSheet}</div>` :
+    filtered.map(e => `
+      <div class="entry ${e.status==='pending'?'pending':''}">
+        <div class="entry-hd">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="id-box ltr">#${e.id}</div>
+            <div><div style="font-size:14.5px;font-weight:800">${e.driver}</div><div style="font-size:11.5px;color:var(--text-muted);font-weight:600">سيارة <strong class="ltr">${e.truck}</strong> • كرت <strong class="ltr">${e.card}</strong></div></div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">
+            <span class="badge ${e.fleet==='ettehad'?'b-navy':'b-amber'}">${e.fleet==='ettehad'?'اتحاد':'خاص'}</span>
+            <span class="badge ${e.shift===1?'b-teal':'b-amber'}">شفت ${e.shift}</span>
+            ${e.status==='pending'?'<span class="badge b-amber">بانتظار النت</span>':''}
+          </div>
+        </div>
+        <div class="ew-grid">
+          <div><div style="font-size:10.5px;color:var(--text-muted)">قبل (كغم)</div><div style="font-size:13px;font-weight:800" class="ltr">${fmtN(e.wb)}</div></div>
+          <div><div style="font-size:10.5px;color:var(--text-muted)">بعد (كغم)</div><div style="font-size:13px;font-weight:800" class="ltr">${fmtN(e.wa)}</div></div>
+          <div><div style="font-size:10.5px;color:var(--text-muted)">الصافي (كغم)</div><div style="font-size:13px;font-weight:800" class="ltr" style="color:var(--green-700)">${fmtN(e.net)}</div></div>
+        </div>
+        <div class="entry-ft">
+          <div><div>${e.date}</div><div>بواسطة <strong>${e.emp}</strong> • التراكمي <strong class="ltr">${fmtT(e.sum)}</strong> طن</div></div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
+            <button type="button" class="mini-btn cert" onclick="openCert('${e.uid}')">شهادة</button>
+            ${e.img?`<button type="button" class="mini-btn" onclick="openPhoto('${e.uid}','${e.card}','${e.truck}',${e.wb},${e.wa})">الصورة</button>`:''}
+            ${delAllowed ? `<button type="button" class="mini-btn del" onclick="state.delModal='${e.uid}';render()">حذف</button>` : ''}
+          </div>
+        </div>
+      </div>`).join('')}`;
+}
+
+function renderSummary() {
+  const s = state.sheets.find(x => x.key === state.activeSheet);
+  const st = sheetStats(s.key);
+  let ce=0,te=0,cp=0,tp=0,emps={};
+  st.list.forEach(e=>{
+    const t=e.net/1000;
+    if(e.fleet==='ettehad'){ce++;te=round2(te+t);}else{cp++;tp=round2(tp+t);}
+    emps[e.emp]=emps[e.emp]||{c:0,t:0}; emps[e.emp].c++; emps[e.emp].t=round2(emps[e.emp].t+t);
+  });
+  const pct = s.bl>0 ? Math.min(100, round2(st.cur/s.bl*100)) : 0;
+  return `
+    <div class="card">
+      <div class="card-hd"><h2 class="card-title">ملخص مادة — ${s.label}</h2><span class="badge b-teal">${s.status}</span></div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--text-secondary)">الباخرة: <bdi dir="ltr">${s.vessel}</bdi> • البوليصة: <bdi class="ltr">${fmtT(s.bl)}</bdi> طن • المتبقي: <bdi class="ltr">${fmtT(st.rem)}</bdi> طن</div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
+        <span style="color:var(--teal-700)"><bdi class="ltr">${pct}%</bdi> مكتمل</span>
+        <span style="color:var(--navy-900)">عدد السيارات: <bdi class="ltr">${st.count}</bdi></span>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><span class="kpi-lbl">سيارات الاتحاد</span><span class="kpi-val"><bdi class="ltr">${fmtT(te)}</bdi> <small style="font-size:11px">طن</small></span><span style="font-size:11.5px;color:var(--text-secondary);font-weight:600"><bdi>${ce}</bdi> نقلة</span></div>
+      <div class="kpi"><span class="kpi-lbl">سيارات خاص</span><span class="kpi-val"><bdi class="ltr">${fmtT(tp)}</bdi> <small style="font-size:11px">طن</small></span><span style="font-size:11.5px;color:var(--text-secondary);font-weight:600"><bdi>${cp}</bdi> نقلة</span></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:4px">تفصيل حسب الموظف</h3>
+      ${Object.keys(emps).length===0?'<div style="font-size:12.5px;color:var(--text-muted);padding:8px 0">لا توجد بيانات بعد</div>':
+      Object.entries(emps).map(([n,v])=>`<div class="row"><strong style="color:var(--text-secondary)">${n}</strong><strong><bdi>${v.c}</bdi> نقلة • <bdi class="ltr">${fmtT(v.t)}</bdi> طن</strong></div>`).join('')}
+    </div>
+    <button type="button" class="btn-main wa" style="margin-bottom:4px" onclick="exportCsv(true)">⬇ تصدير إكسل + فتح واتساب (${s.label})</button>
+    <button type="button" class="btn-out" onclick="exportCsv(false)">تصدير إكسل فقط (CSV)</button>`;
+}
+
+function renderMyAttendance() {
+  const empName = (state.user && state.user.name) ? state.user.name.trim() : '';
+  const byDate = {};
+  Object.values(state.entries).flat().forEach(e => {
+    if (String(e.emp || '').trim() !== empName) return;
+    const dayKey = String(e.date || '').split(' ')[0] || 'اليوم';
+    if (!byDate[dayKey]) byDate[dayKey] = { date: dayKey, trips: 0, netKg: 0 };
+    byDate[dayKey].trips += 1;
+    byDate[dayKey].netKg += Number(e.net) || 0;
+  });
+  const rows = Object.values(byDate).map(d => ({
+    date: d.date,
+    trips: d.trips,
+    netTons: round2(d.netKg / 1000),
+    hours: d.trips > 0 ? 12 : 0
+  }));
+  const totalDays = rows.length;
+  const totalTrips = rows.reduce((a, b) => a + b.trips, 0);
+  const totalTons = round2(rows.reduce((a, b) => a + b.netTons, 0));
+  const totalHours = rows.reduce((a, b) => a + b.hours, 0);
+
+  return `
+    <div class="card">
+      <div class="card-hd">
+        <h3 class="card-title">دوامي وإنتاجيتي</h3>
+        <span class="badge b-teal">تقديري محلي</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><span class="kpi-lbl">أيام العمل</span><span class="kpi-val ltr">${totalDays}</span></div>
+        <div class="kpi"><span class="kpi-lbl">ساعات تقديرية (12س)</span><span class="kpi-val ltr">${totalHours}</span></div>
+        <div class="kpi"><span class="kpi-lbl">إجمالي النقلات</span><span class="kpi-val ltr">${totalTrips}</span></div>
+        <div class="kpi"><span class="kpi-lbl">إجمالي الوزن</span><span class="kpi-val ltr">${fmtT(totalTons)} <small style="font-size:11px">طن</small></span></div>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">ملاحظة: الساعات تقديرية مبنية على نشاط الإدخال (وردية 12 ساعة) وليست بصمة حضور رسمية.</div>
+    </div>`;
+}
+
+function renderAdminPanel() {
+  const s = state.sheets.find(x => x.key === state.activeSheet);
+  return `
+    <div class="card">
+      <div class="pills" style="margin-bottom:10px">
+        <button type="button" class="pill ${state.adminTab==='vessel'?'active':''}" onclick="state.adminTab='vessel';render()">الباخرة والتصفير</button>
+        <button type="button" class="pill ${state.adminTab==='users'?'active':''}" onclick="state.adminTab='users';render()">المستخدمون</button>
+        <button type="button" class="pill ${state.adminTab==='audit'?'active':''}" onclick="state.adminTab='audit';render()">سجل الحذف (${state.deletionLog.length})</button>
+      </div>
+      ${state.adminTab==='vessel' ? `
+        <div style="margin-bottom:8px;font-size:12px;color:var(--text-secondary);font-weight:700">تعديل بيانات المادة المختارة حالياً: <span class="badge b-navy">${s.label}</span></div>
+        <form class="grid2" onsubmit="saveVessel(event)">
+          <div class="field full"><label class="lbl">اسم الباخرة لمادة ${s.label}</label><input id="v-name" class="inp" value="${s.vessel}"></div>
+          <div class="field"><label class="lbl">البوليصة B/L (طن)</label><input id="v-bl" class="inp num" type="number" step="0.01" value="${s.bl}"></div>
+          <div class="field"><label class="lbl">الحالة</label>
+            <select id="v-st" class="inp">
+              <option ${s.status==='تحت التحميل'?'selected':''}>تحت التحميل</option>
+              <option ${s.status==='جاهز للتحميل'?'selected':''}>جاهز للتحميل</option>
+              <option ${s.status==='مكتمل'?'selected':''}>مكتمل</option>
+            </select>
+          </div>
+          <div class="field full"><button type="submit" class="btn-main">حفظ بيانات مادة ${s.label}</button></div>
+        </form>
+
+        <div class="reset-box">
+          <div style="font-weight:800;color:var(--red-700);font-size:13.5px;margin-bottom:4px">إعادة ضبط الباخرة / تصفير الشيت (أدمن فقط)</div>
+          <div style="font-size:11.5px;color:var(--text-secondary);margin-bottom:8px">يمسح صفوف النقلات فقط لتجهيز الباخرة الجديدة، ويبقي <strong>سجل الحذف</strong> و<strong>الدوام</strong> كما هما.</div>
+          <div class="grid2">
+            <select id="rst-target" class="inp" style="min-height:40px;font-size:13px">
+              <option value="${s.key}">مادة ${s.label} فقط</option>
+              <option value="ALL">كل المواد الأربع (صويا، ذرة، قمح، سكر)</option>
+            </select>
+            <input id="rst-reason" class="inp" style="min-height:40px;font-size:13px" placeholder="اسم الباخرة المنتهية (اختياري)">
+            <div class="field full">
+              <button type="button" class="btn-out btn-danger" onclick="openResetModal()">تصفير الشيت للباخرة الجديدة</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
+          <div style="font-size:12px;font-weight:800;color:var(--navy-900);margin-bottom:6px">نظرة سريعة على المواد الأربع</div>
+          ${state.sheets.map(x => `<div class="row"><div><strong>${x.label}</strong> • <span class="ltr">${x.vessel}</span></div><span class="badge b-navy"><bdi class="ltr">${fmtT(x.bl)}</bdi> طن • ${x.status}</span></div>`).join('')}
+        </div>
+      ` : state.adminTab==='users' ? `
+        <div class="row">
+          <div><div style="font-weight:800">السماح للمقاول الفرعي بحذف البيانات</div><div style="font-size:11.5px;color:var(--text-muted)">كل عملية حذف تُوثّق في سجل الحذف</div></div>
+          <button type="button" class="sw ${state.allowSubcontractorDelete?'on':''}" onclick="state.allowSubcontractorDelete=!state.allowSubcontractorDelete;saveState();render()"><i></i></button>
+        </div>
+        <form class="grid2" style="margin:10px 0 12px" onsubmit="addUser(event)">
+          <div class="field"><label class="lbl">الاسم</label><input id="nu-name" class="inp" required></div>
+          <div class="field"><label class="lbl">اسم الدخول</label><input id="nu-u" class="inp" dir="ltr" required></div>
+          <div class="field"><label class="lbl">كلمة المرور</label><input id="nu-p" class="inp" dir="ltr" value="1234" required></div>
+          <div class="field"><label class="lbl">الدور</label>
+            <select id="nu-r" class="inp">
+              <option value="subcontractor">subcontractor</option>
+              <option value="viewer">viewer</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <div class="field full"><button type="submit" class="btn-main">إضافة حساب</button></div>
+        </form>
+        ${state.users.map(u => `
+          <div class="row">
+            <div><div style="font-weight:800">${u.name} <span class="badge b-navy">${u.role}</span></div><div style="font-size:11.5px;color:var(--text-muted)" class="ltr">${u.u}</div></div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="sw ${u.active?'on':''}" onclick="toggleUser('${u.u}')"><i></i></button>
+              ${u.u !== 'admin' ? `<button type="button" class="mini-btn del" onclick="deleteUserAccount('${u.u}')">حذف</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      ` : `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700">توثيق من شطب البيان أو صفّر الباخرة</span>
+          ${state.deletionLog.length ? `<button type="button" class="mini-btn" onclick="exportAuditCsv()">تصدير CSV</button>` : ''}
+        </div>
+        ${state.deletionLog.length === 0 ? `<div style="font-size:12.5px;color:var(--text-muted);padding:12px 0;text-align:center">لم يتم شطب أي بيان حتى الآن</div>` :
+          state.deletionLog.map(item => `
+            <div class="log-item">
+              <div style="display:flex;justify-content:space-between;gap:6px">
+                <strong>${item.type === 'RESET_VESSEL' ? 'تصفير باخرة' : 'شطب'} بواسطة: ${item.deletedBy} (${item.role})</strong>
+                <span class="badge b-red">${item.deletedAt}</span>
+              </div>
+              <div style="margin-top:4px;color:var(--text-secondary)">
+                المادة: <strong>${item.sheet}</strong> • ID: <b class="ltr">#${item.entryId}</b> • شاحنة: <b class="ltr">${item.truck || '—'}</b> • صافي: <b class="ltr">${fmtN(item.net || 0)}</b> كغم
+              </div>
+            </div>
+          `).join('')}
+      `}
+    </div>`;
+}
+
+function renderSettings() {
+  return `
+    <div class="card">
+      <div class="card-hd"><h2 class="card-title">حساب المستخدم الحالي</h2><span class="badge ${state.user.role==='admin'?'b-navy':'b-teal'}">${roleLabel(state.user.role)}</span></div>
+      <div class="row"><span style="color:var(--text-secondary);font-weight:700">الاسم</span><strong>${state.user.name}</strong></div>
+      <div class="row"><span style="color:var(--text-secondary);font-weight:700">آخر مزامنة</span><strong class="ltr">${state.lastSyncAt || 'متصل بالسحابة'}</strong></div>
+      <div style="margin-top:9px"><button type="button" class="btn-out btn-danger" onclick="state.user=null;saveState();render()">تسجيل الخروج</button></div>
+    </div>
+    ${renderMyAttendance()}
+    ${state.user.role === 'admin' ? renderAdminPanel() : ''}
+    <div class="card">
+      <div class="card-hd"><h3 class="card-title">اختبار النت وقفل الشيت</h3><span class="badge b-navy">تجريبي</span></div>
+      <div class="row">
+        <div><div style="font-weight:800">مدة قفل الشيت قبل الإدخال</div><div style="font-size:11.5px;color:var(--text-muted)">يمنع تضارب إدخال الموظفين</div></div>
+        <select class="inp" style="width:98px;min-height:38px;font-size:13px;padding:4px 8px" onchange="state.lockSec=Number(this.value);saveState();render()">
+          ${[2,3,4,5].map(n=>`<option value="${n}" ${state.lockSec===n?'selected':''}>${n} ${n===2?'ثانية':'ثوانٍ'}</option>`).join('')}
+        </select>
+      </div>
+      <div class="row">
+        <div><div style="font-weight:800">اختبار وضع انقطاع النت</div><div style="font-size:11.5px;color:var(--text-muted)">فعّله وجرّب إضافة نقلة ثم أطفئه</div></div>
+        <button type="button" class="sw ${state.offlineSim?'on':''}" onclick="state.offlineSim=!state.offlineSim;if(!state.offlineSim&&pendingCount())runSync();saveState();render()"><i></i></button>
+      </div>
+    </div>
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:4px">المواد الظاهرة في التطبيق</h3>
+      ${state.sheets.map(s => {
+        const on = state.enabledSheets.includes(s.key);
+        const cnt = (state.entries[s.key]||[]).length;
+        return `<div class="row"><div><div style="font-weight:800">${s.label}</div><div style="font-size:11.5px;color:var(--text-muted)">باخرة <bdi dir="ltr">${s.vessel}</bdi> • <bdi>${cnt}</bdi> نقلة</div></div><button type="button" class="sw ${on?'on':''}" onclick="toggleSheet('${s.key}')"><i></i></button></div>`;
+      }).join('')}
+    </div>`;
+}
+
+function renderWaModal() {
+  const modalObj = state.waModalSheet || {};
+  const key = modalObj.key || state.activeSheet;
+  const text = buildWhatsAppText(key, modalObj.filename || '');
+  return `
+    <div class="modal" onclick="state.waModalSheet=null;render()">
+      <div class="modal-box" style="padding:16px" onclick="event.stopPropagation()">
+        <div class="card-hd" style="margin-bottom:8px">
+          <h3 class="card-title">إرسال تحديث واتساب</h3>
+          <button type="button" class="mini-btn" onclick="state.waModalSheet=null;render()">✕</button>
+        </div>
+        ${modalObj.filename ? `<div style="font-size:11.5px;color:var(--green-700);font-weight:700;margin-bottom:8px">تم تحميل الملف: <span class="ltr">${modalObj.filename}</span></div>` : ''}
+        <div class="pills" style="margin-bottom:10px">
+          ${state.sheets.map(x => `<button type="button" class="pill ${x.key===key?'active':''}" onclick="openWhatsAppModal('${x.key}')">${x.label}</button>`).join('')}
+        </div>
+        <textarea id="wa-msg-box" class="wa-preview">${text}</textarea>
+        <div class="seg" style="margin-top:11px">
+          <button type="button" onclick="copyWhatsAppText()">نسخ النص</button>
+          <button type="button" style="background:#16a34a;border-color:#16a34a;color:#fff" onclick="sendWhatsAppNow()">فتح واتساب</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function render() {
+  const root = document.getElementById('app');
+  if (!state.user) { root.innerHTML = renderLogin(); return; }
+  const s = state.sheets.find(x => x.key === state.activeSheet) || state.sheets[0];
+  const st = sheetStats(s.key);
+  const pCnt = pendingCount();
+  const visSheets = state.sheets.filter(x => state.enabledSheets.includes(x.key));
+  const delTarget = state.delModal ? (state.entries[state.activeSheet] || []).find(e => e.uid === state.delModal) : null;
+
+  root.innerHTML = `
+  <div class="shell">
+    <header class="hdr">
+      <div class="hdr-top">
+        <div class="brand">
+          <div class="logo-box">${logoHtml()}</div>
+          <div style="min-width:0">
+            <h1>Bureau Veritas</h1>
+            <div class="brand-sub">${s.label}: باخرة ${s.vessel} • ${s.status}</div>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button type="button" class="chip wa" onclick="openWhatsAppModal('${s.key}')">واتساب</button>
+          <button type="button" class="chip ${state.syncing?'sync':state.offlineSim?'off':'on'}" onclick="state.tab='settings';render()">
+            <span class="dot"></span>${state.syncing?'مزامنة...':state.offlineSim?'بدون نت':'متصل'}${pCnt?` (${pCnt})`:''}
+          </button>
+          <button type="button" class="icon-btn" title="مزامنة" onclick="runSync()">↻</button>
+        </div>
+      </div>
+      <div class="hv-bar">
+        <div><span class="hv-lbl">البوليصة (طن)</span><span class="hv-val ltr">${fmtT(s.bl)}</span></div>
+        <div><span class="hv-lbl">المحمّل حالياً (طن)</span><span class="hv-val teal ltr">${fmtT(st.cur)}</span></div>
+        <div><span class="hv-lbl">المتبقي (طن)</span><span class="hv-val ltr ${st.rem>0?'amber':'teal'}">${fmtT(st.rem)}</span></div>
+      </div>
+    </header>
+
+    ${state.lockMsg ? `<div class="banner lock"><span>🔒 ${state.lockMsg}</span></div>` : ''}
+    ${!state.lockMsg && pCnt ? `<div class="banner pending"><span>${pCnt} نقلة محفوظة بالطابور</span><button type="button" ${state.offlineSim?'disabled':''} onclick="runSync()">مزامنة الآن</button></div>` : ''}
+    ${state.offlineSim ? `<div class="banner sim"><span>وضع اختبار انقطاع النت مفعّل</span><button type="button" style="background:var(--navy-900)" onclick="state.offlineSim=false;render();runSync()">إرجاع النت</button></div>` : ''}
+
+    ${state.tab !== 'settings' ? `<div class="sheets-wrap">${visSheets.map(x => {
+      const xs = sheetStats(x.key);
+      return `<button type="button" class="sheet-pill ${x.key===s.key?'active':''}" onclick="state.activeSheet='${x.key}';state.formErr='';render()"><span class="sheet-pill-name">${x.label}</span><span class="sheet-pill-vessel">${x.vessel}</span><span class="sheet-pill-sub"><bdi>${xs.count}</bdi> نقلة • <bdi class="ltr">${fmtT(xs.cur)}</bdi> طن</span></button>`;
+    }).join('')}</div>` : ''}
+
+    <main>
+      ${state.tab==='entry'?renderEntry():state.tab==='list'?renderList():state.tab==='summary'?renderSummary():renderSettings()}
+    </main>
+
+    <nav>
+      <button type="button" class="${state.tab==='entry'?'active':''}" onclick="state.tab='entry';render()"><span style="font-size:18px">⊕</span>إدخال نقلة</button>
+      <button type="button" class="${state.tab==='list'?'active':''}" onclick="state.tab='list';render()">${pCnt?`<span class="nav-bdg">${pCnt}</span>`:''}<span style="font-size:18px">☰</span>السجل</button>
+      <button type="button" class="${state.tab==='summary'?'active':''}" onclick="state.tab='summary';render()"><span style="font-size:18px">▤</span>الملخص</button>
+      <button type="button" class="${state.tab==='settings'?'active':''}" onclick="state.tab='settings';render()"><span style="font-size:18px">⚙</span>الإعدادات</button>
+    </nav>
+
+    ${state.certModal ? renderCertModal() : ''}
+    ${state.waModalSheet ? renderWaModal() : ''}
+    ${state.photoModal ? `<div class="modal" onclick="state.photoModal=null;render()"><div class="modal-box" onclick="event.stopPropagation()"><img src="${state.photoModal.src}" style="width:100%;display:block;background:#0b1622"><div style="padding:11px 13px;display:flex;justify-content:space-between;align-items:center"><strong>${state.photoModal.title}</strong><button type="button" class="btn-out" style="width:auto;min-height:36px;padding:0 14px" onclick="state.photoModal=null;render()">إغلاق</button></div></div></div>` : ''}
+    ${state.delModal ? `<div class="modal" onclick="state.delModal=null;render()"><div class="modal-box" style="padding:16px" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px;color:var(--red-700)">تأكيد شطب البيان #${delTarget ? delTarget.id : ''}</h3><p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);line-height:1.6">سيتم حذفه وتسجيل اسمك (${state.user.name}) في سجل الحذف.</p><div class="seg"><button type="button" onclick="state.delModal=null;render()">إلغاء</button><button type="button" style="background:var(--red-600);color:#fff;border-color:var(--red-600)" onclick="confirmDel()">نعم، اشطب</button></div></div></div>` : ''}
+    ${state.resetModal ? `<div class="modal" onclick="state.resetModal=null;render()"><div class="modal-box" style="padding:16px" onclick="event.stopPropagation()"><h3 style="margin:0 0 8px;color:var(--red-700)">تأكيد تصفير الباخرة (${state.resetModal.label})</h3><p style="margin:0 0 14px;font-size:13px;color:var(--text-secondary);line-height:1.6">سيتم تفريغ صفوف النقلات لتجهيز الباخرة القادمة، مع الإبقاء على سجل الحذف والدوام كما هما.</p><div class="seg"><button type="button" onclick="state.resetModal=null;render()">إلغاء</button><button type="button" style="background:var(--red-600);color:#fff;border-color:var(--red-600)" onclick="confirmResetVessel()">نعم، صفّر الآن</button></div></div></div>` : ''}
+  </div>`;
+}
+
+function quickLogin(u, p) { document.getElementById('lu').value = u; document.getElementById('lp').value = p; }
+function doLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('lu').value.trim().toLowerCase();
+  const p = document.getElementById('lp').value;
+  const found = state.users.find(x => x.u === u && x.p === p);
+  if (!found) { toast('بيانات الدخول غير صحيحة', 'err'); return; }
+  if (!found.active) { toast('هذا الحساب موقوف من الإدارة', 'warn'); return; }
+  state.user = found;
+  if (found.role === 'viewer') state.tab = 'summary';
+  saveState();
+  toast('أهلاً ' + found.name, 'ok');
+  render();
+}
+function pickImg(inp) {
+  const f = inp.files && inp.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = async () => {
+    const compressed = await compressDataUrl(r.result);
+    state.draftPhoto = compressed;
+    savePhotoLocally(compressed, state.activeSheet, state.draftCard, state.draftTruck);
+    toast('تم التقاط الصورة وحفظها تلقائياً على جهازك', 'ok');
+    render();
+  };
+  r.readAsDataURL(f);
+}
+function submitEntry(e) {
+  e.preventDefault();
+  if (state.user.role === 'viewer') return;
+  const wb = Number(state.draftWB), wa = Number(state.draftWA);
+  if (!state.draftTruck.trim()) { state.formErr = 'أدخل رقم السيارة'; render(); return; }
+  if (!state.draftCard.trim()) { state.formErr = 'أدخل رقم كرت القبان'; render(); return; }
+  if (!state.draftDriver.trim()) { state.formErr = 'أدخل اسم السائق'; render(); return; }
+  if (!(wb > 0 && wa > wb)) { state.formErr = 'الوزن بعد يجب أن يكون أكبر من الوزن قبل'; render(); return; }
+  if (!state.draftFleet) { state.formErr = 'اختر اتحاد أو خاص'; render(); return; }
+  state.formErr = '';
+  const sc = shiftNow();
+  state.entries[state.activeSheet].push({
+    uid: makeUid(), id: 0, date: 'الآن ' + clockNow(), shift: sc,
+    truck: state.draftTruck.trim(), driver: state.draftDriver.trim(), card: state.draftCard.trim(),
+    wb, wa, fleet: state.draftFleet, emp: state.user.name,
+    img: state.draftPhoto, status: 'pending'
+  });
+  recalc(state.activeSheet);
+  state.draftTruck=''; state.draftCard=''; state.draftDriver=''; state.draftWB=''; state.draftWA=''; state.draftFleet=''; state.draftPhoto='';
+  saveState();
+  if (state.offlineSim) {
+    toast('تم حفظ النقلة بدون نت — ستُرسل فور عودة الإشارة', 'warn');
+    render();
+  } else {
+    toast(`تم الحفظ — جاري قفل الشيت والمزامنة`, 'ok');
+    render();
+    runSync();
+  }
+}
+function openPhoto(uid, card, truck, wb, wa) {
+  const entry = (state.entries[state.activeSheet] || []).find(x => x.uid === uid);
+  const src = (entry && entry.img) ? entry.img : sampleCard(card, truck, wb, wa);
+  state.photoModal = { src, title: `كرت #${card} — سيارة ${truck}` };
+  render();
+}
+async function confirmDel() {
+  if (!canDelete()) { toast('الحذف غير متاح لهذا الحساب حالياً', 'err'); return; }
+  const target = (state.entries[state.activeSheet] || []).find(e => e.uid === state.delModal);
+  const logRow = target ? {
+    type: 'DELETE_ENTRY',
+    deletedBy: state.user.name,
+    role: state.user.role,
+    deletedAt: nowStamp(),
+    sheet: state.activeSheet,
+    entryId: target.id,
+    uid: target.uid,
+    truck: target.truck,
+    card: target.card,
+    driver: target.driver,
+    net: target.net
+  } : null;
+
+  if (logRow) state.deletionLog.unshift(logRow);
+  state.entries[state.activeSheet] = (state.entries[state.activeSheet] || []).filter(e => e.uid !== state.delModal);
+  recalc(state.activeSheet);
+  state.delModal = null;
+  saveState();
+  render();
+
+  if (target && !state.offlineSim) {
+    try {
+      await postToGas({
+        action: 'delete_entry',
+        sheet: state.activeSheet,
+        entryId: target.id,
+        card: target.card,
+        truck: target.truck,
+        net: target.net,
+        deletedBy: state.user.name,
+        role: state.user.role
+      });
+    } catch {}
+  }
+  toast('تم الشطب وتوثيق الاسم والوقت في سجل الحذف والشيت', 'ok');
+}
+
+function openResetModal() {
+  if (state.user.role !== 'admin') return;
+  const val = document.getElementById('rst-target').value;
+  const reason = (document.getElementById('rst-reason').value || '').trim();
+  const label = val === 'ALL' ? 'كل المواد الأربع' : `مادة ${val}`;
+  state.resetModal = { target: val, label, reason };
+  render();
+}
+
+async function confirmResetVessel() {
+  if (state.user.role !== 'admin' || !state.resetModal) return;
+  const { target, label, reason } = state.resetModal;
+  const targets = target === 'ALL' ? ['صويا', 'ذرة', 'قمح', 'سكر'] : [target];
+
+  targets.forEach(k => {
+    const count = (state.entries[k] || []).length;
+    state.entries[k] = [];
+    recalc(k);
+    state.deletionLog.unshift({
+      type: 'RESET_VESSEL',
+      deletedBy: state.user.name,
+      role: state.user.role,
+      deletedAt: nowStamp(),
+      sheet: k,
+      entryId: 'RESET',
+      truck: reason || 'Vessel Reset',
+      card: '—',
+      driver: `${count} نقلة`,
+      net: 0
+    });
+  });
+
+  state.resetModal = null;
+  saveState();
+  render();
+
+  if (!state.offlineSim) {
+    try {
+      await postToGas({
+        action: 'reset_vessel',
+        targets,
+        deletedBy: state.user.name,
+        role: state.user.role,
+        reason: reason || 'Vessel Reset'
+      });
+    } catch {}
+  }
+  toast(`تم تصفير ${label} في البرنامج والشيت`, 'ok');
+}
+
+async function saveVessel(e) {
+  e.preventDefault();
+  const s = state.sheets.find(x => x.key === state.activeSheet);
+  s.vessel = document.getElementById('v-name').value.trim() || '—';
+  s.bl = Number(document.getElementById('v-bl').value) || 0;
+  s.status = document.getElementById('v-st').value;
+  saveState();
+  render();
+  if (!state.offlineSim) {
+    try {
+      await postToGas({
+        action: 'update_vessel',
+        sheet: s.key,
+        vessel: s.vessel,
+        bl: s.bl,
+        status: s.status
+      });
+    } catch {}
+  }
+  toast(`تم تحديث بيانات مادة ${s.label} في البرنامج والشيت`, 'ok');
+}
+function addUser(e) {
+  e.preventDefault();
+  const u = document.getElementById('nu-u').value.trim().toLowerCase();
+  if (state.users.some(x => x.u === u)) { toast('اسم الدخول مستخدم مسبقاً', 'warn'); return; }
+  const newUser = {
+    name: document.getElementById('nu-name').value.trim(),
+    u, p: document.getElementById('nu-p').value,
+    role: document.getElementById('nu-r').value, active: true
+  };
+  state.users.push(newUser);
+  saveState();
+  toast('تمت إضافة المستخدم', 'ok');
+  render();
+}
+function toggleUser(u) {
+  if (u === 'admin') { toast('لا يمكن تعطيل حساب المشرف الرئيسي', 'warn'); return; }
+  state.users = state.users.map(x => x.u === u ? { ...x, active: !x.active } : x);
+  saveState();
+  render();
+}
+async function deleteUserAccount(u) {
+  if (!u || u === 'admin') { toast('لا يمكن حذف حساب المشرف الرئيسي', 'warn'); return; }
+  if (!confirm(`حذف حساب الموظف "${u}" نهائياً؟`)) return;
+  state.users = state.users.filter(x => x.u !== u);
+  saveState();
+  render();
+  toast(`تم حذف الحساب ${u}`, 'ok');
+}
+function toggleSheet(k) {
+  const has = state.enabledSheets.includes(k);
+  if (has && state.enabledSheets.length <= 1) { toast('لازم تبقى مادة واحدة مفعّلة على الأقل', 'warn'); return; }
+  state.enabledSheets = has ? state.enabledSheets.filter(x => x !== k) : [...state.enabledSheets, k];
+  if (!state.enabledSheets.includes(state.activeSheet)) state.activeSheet = state.enabledSheets[0];
+  saveState();
+  render();
+}
+function exportCsv(openWa = false) {
+  const st = sheetStats(state.activeSheet);
+  const filename = buildExportFilename(state.activeSheet);
+  const rows = [['UID','ID','Date','Shift','Truck','Driver','Card','Before','After','Net','Ettehad','Private','SumCargo','SumA','SumB','Employee']];
+  st.list.forEach(e => rows.push([e.uid,e.id,e.date,e.shift,e.truck,e.driver,e.card,e.wb,e.wa,e.net,e.fleet==='ettehad'?1:0,e.fleet==='private'?1:0,e.sum,e.sA,e.sB,e.emp]));
+  const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast(`تم تنزيل ${filename}`, 'ok');
+  if (openWa) {
+    openWhatsAppModal(state.activeSheet, filename);
+    const msg = buildWhatsAppText(state.activeSheet, filename);
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+  }
+}
+function exportAuditCsv() {
+  const rows = [['Type','DeletedBy','Role','DeletedAt','Sheet','EntryID','Truck','Card','Driver','NetKg']];
+  state.deletionLog.forEach(x => rows.push([x.type||'DELETE_ENTRY',x.deletedBy,x.role,x.deletedAt,x.sheet,x.entryId,x.truck,x.card,x.driver,x.net]));
+  const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'deletion_log.csv'; a.click();
+  toast('تم تصدير سجل الحذف (CSV)', 'ok');
+}
+setInterval(() => { const el = document.getElementById('live-clk'); if (el) el.textContent = clockNow(); }, 1000);
+render();
+</script>
 </body>
 </html>
