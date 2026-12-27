@@ -798,7 +798,7 @@ async function pullFromSheet(only) {
   // إذا صار حذف أو تعديل أثناء القراءة، نعيد الدورة بدل ما نرجع بيانات قديمة
   if (state.outbox.length) { syncAgain = true; return false; }
 
-  const before = JSON.stringify([state.sheets, state.entries]);
+  const before = JSON.stringify([state.sheets, state.entries, state.deletionLog]);
   res.sheets.forEach(r => {
     const s = state.sheets.find(x => x.key === r.key);
     if (!s) return;
@@ -816,7 +816,11 @@ async function pullFromSheet(only) {
     state.entries[k] = [...rows, ...pend];
     recalc(k);
   });
-  return before !== JSON.stringify([state.sheets, state.entries]);
+  if (res.log) {
+    state.deletionLog = res.log.map(x => Object.fromEntries(
+      Object.entries(x).map(([k, v]) => [k, k === 'net' ? Number(v) || 0 : clean(v)])));
+  }
+  return before !== JSON.stringify([state.sheets, state.entries, state.deletionLog]);
 }
 
 async function runSync(silent = false, only = '') {
@@ -1082,7 +1086,7 @@ function renderAdminPanel() {
       <div class="pills" style="margin-bottom:10px">
         <button type="button" class="pill ${state.adminTab==='vessel'?'active':''}" onclick="state.adminTab='vessel';render()">الباخرة والتصفير</button>
         <button type="button" class="pill ${state.adminTab==='users'?'active':''}" onclick="state.adminTab='users';render()">المستخدمون</button>
-        <button type="button" class="pill ${state.adminTab==='audit'?'active':''}" onclick="state.adminTab='audit';render()">سجل الحذف (${state.deletionLog.length})</button>
+        <button type="button" class="pill ${state.adminTab==='audit'?'active':''}" onclick="state.adminTab='audit';render()">سجل الحذف</button>
       </div>
       ${state.adminTab==='vessel' ? `
         <div style="margin-bottom:8px;font-size:12px;color:var(--text-secondary);font-weight:700">تعديل بيانات المادة المختارة حالياً: <span class="badge b-navy">${s.label}</span></div>
@@ -1147,18 +1151,17 @@ function renderAdminPanel() {
         `).join('')}
       ` : `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <span style="font-size:12px;color:var(--text-secondary);font-weight:700">توثيق من شطب البيان أو صفّر الباخرة</span>
-          ${state.deletionLog.length ? `<button type="button" class="mini-btn" onclick="exportAuditCsv()">تصدير CSV</button>` : ''}
+          <span style="font-size:12px;color:var(--text-secondary);font-weight:700">آخر 3 حركات (السجل الكامل بتبويب delete_log)</span>
         </div>
         ${state.deletionLog.length === 0 ? `<div style="font-size:12.5px;color:var(--text-muted);padding:12px 0;text-align:center">لم يتم شطب أي بيان حتى الآن</div>` :
-          state.deletionLog.map(item => `
+          state.deletionLog.slice(0, 3).map(item => `
             <div class="log-item">
               <div style="display:flex;justify-content:space-between;gap:6px">
-                <strong>${item.type === 'RESET_VESSEL' ? 'تصفير باخرة' : 'شطب'} بواسطة: ${item.deletedBy} (${item.role})</strong>
+                <strong>${item.type === 'RESET_VESSEL' ? 'تصفير باخرة' : item.type === 'DELETE_FROM_SHEET' ? 'شطب من الشيت' : 'شطب'} بواسطة: ${item.deletedBy} (${item.role})</strong>
                 <span class="badge b-red">${item.deletedAt}</span>
               </div>
               <div style="margin-top:4px;color:var(--text-secondary)">
-                المادة: <strong>${item.sheet}</strong> • ID: <b class="ltr">#${item.entryId}</b> • شاحنة: <b class="ltr">${item.truck || '—'}</b> • صافي: <b class="ltr">${fmtN(item.net || 0)}</b> كغم
+                المادة: <strong>${item.sheet}</strong> • ${item.type === 'DELETE_FROM_SHEET' ? 'كرت' : 'ID'}: <b class="ltr">${item.entryId}</b> • شاحنة: <b class="ltr">${item.truck || '—'}</b> • صافي: <b class="ltr">${fmtN(item.net || 0)}</b> كغم
               </div>
             </div>
           `).join('')}
