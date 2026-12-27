@@ -1035,7 +1035,7 @@ function renderSummary() {
       Object.entries(emps).map(([n,v])=>`<div class="row"><strong style="color:var(--text-secondary)">${n}</strong><strong><bdi>${v.c}</bdi> نقلة • <bdi class="ltr">${fmtT(v.t)}</bdi> طن</strong></div>`).join('')}
     </div>
     <button type="button" class="btn-main wa" style="margin-bottom:4px" onclick="exportCsv(true)">⬇ تصدير إكسل + فتح واتساب (${s.label})</button>
-    <button type="button" class="btn-out" onclick="exportCsv(false)">تصدير إكسل فقط (CSV)</button>`;
+    <button type="button" class="btn-out" onclick="exportCsv(false)">تصدير إكسل فقط</button>`;
 }
 
 function renderMyAttendance() {
@@ -1475,25 +1475,29 @@ function toggleSheet(k) {
   saveState();
   render();
 }
-function exportCsv(openWa = false) {
-  const st = sheetStats(state.activeSheet);
-  const filename = buildExportFilename(state.activeSheet);
-  const rows = [['UID','ID','Date','Shift','Truck','Driver','Card','Before','After','Net','Ettehad','Private','SumCargo','SumA','SumB','Employee']];
-  st.list.forEach(e => rows.push([e.uid,e.id,e.date,e.shift,e.truck,e.driver,e.card,e.wb,e.wa,e.net,e.fleet==='ettehad'?1:0,e.fleet==='private'?1:0,e.sum,e.sA,e.sB,e.emp]));
-  const blob = new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1500);
-  toast(`تم تنزيل ${filename}`, 'ok');
-  if (openWa) {
-    openWhatsAppModal(state.activeSheet, filename);
-    const msg = buildWhatsAppText(state.activeSheet, filename);
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+// تنزيل التبويب من Google Sheet نفسه بنفس تنسيقه
+let exporting = false;
+async function exportCsv(openWa = false) {
+  if (exporting) return;
+  if (state.offlineSim) { toast('لا يمكن التصدير بدون نت', 'warn'); return; }
+  exporting = true;
+  const key = state.activeSheet;
+  try {
+    toast('جاري تجهيز ملف الإكسل من الشيت...');
+    await runSync(true, key);
+    if (pendingCount() || state.outbox.length) throw new Error('في بيانات لم تصل الشيت بعد، اضغط ↻ ثم أعد المحاولة');
+    const resp = await timedFetch(APPS_SCRIPT_URL + '?action=export&format=xlsx&sheet=' + encodeURIComponent(key) + '&token=' + encodeURIComponent(API_TOKEN) + '&t=' + Date.now());
+    const res = await resp.json();
+    if (!res.ok) throw new Error(res.error || 'فشل التصدير');
+    const bytes = Uint8Array.from(atob(res.base64), ch => ch.charCodeAt(0));
+    const filename = buildExportFilename(key).replace(/\.csv$/, '.xlsx');
+    saveFile(new File([bytes], filename, { type: res.mimeType }));
+    toast(`تم تنزيل ${filename}`, 'ok');
+    if (openWa) openWhatsAppModal(key, filename);
+  } catch (err) {
+    toast('تعذر التصدير: ' + err.message, 'err');
+  } finally {
+    exporting = false;
   }
 }
 function exportAuditCsv() {
