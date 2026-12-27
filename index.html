@@ -366,11 +366,7 @@ const defaultState = () => ({
   draftWB: '',
   draftWA: '',
   formErr: '',
-  users: [
-    { u: 'admin', p: '1234', name: 'حسين مهران', role: 'admin', active: true },
-    { u: 'subcontractor', p: '1234', name: 'محمد عباس', role: 'subcontractor', active: true },
-    { u: 'viewer', p: '1234', name: 'إدارة الميناء', role: 'viewer', active: true },
-  ],
+  users: [],
   deletionLog: [],
   attendance: [],
   sheets: [
@@ -390,7 +386,7 @@ function loadState() {
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
     const base = defaultState();
-    const users = (parsed.users || base.users).map(u => u.role === 'worker' ? { ...u, role: 'subcontractor' } : u);
+    const users = (parsed.users || []).map(({ p, ...u }) => u);
     const user = parsed.user && parsed.user.role === 'worker' ? { ...parsed.user, role: 'subcontractor' } : parsed.user;
     const sheets = base.sheets.map(bs => {
       const saved = (parsed.sheets || []).find(ps => ps.key === bs.key);
@@ -828,7 +824,34 @@ async function pullFromSheet(only) {
   return before !== JSON.stringify([state.sheets, state.entries, state.deletionLog]);
 }
 
+async function userCall(action, data = {}) {
+  const res = await timedFetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ token: API_TOKEN, action, session: state.user && state.user.session, ...data }) });
+  return res.json();
+}
+async function userDo(action, data) {
+  try {
+    const r = await userCall(action, data);
+    if (r.auth === false) { state.user = null; state.users = []; }
+    if (!r.ok) { toast(r.error || 'خطأ', 'err'); if (r.auth === false) { saveState(); render(); } return null; }
+    if (r.users) state.users = r.users;
+    saveState(); render();
+    return r;
+  } catch { toast('لازم يكون في إنترنت لهذه العملية', 'warn'); return null; }
+}
+async function refreshAuth() {
+  if (!state.user) return;
+  const sent = state.user.session;
+  try {
+    const r = sent ? await userCall('user_me') : { ok: false, auth: false };
+    if (!state.user || state.user.session !== sent) return;
+    if (r.ok) { state.user = { ...r.user, session: sent }; state.users = r.users; }
+    else if (r.auth === false) { state.user = null; state.users = []; }
+    else return;
+    saveState(); if (!uiBusy()) render();
+  } catch {}
+}
 async function runSync(silent = false, only = '') {
+  if (!state.offlineSim) refreshAuth();
   if (state.offlineSim) {
     if (!silent) toast('لا يوجد نت حالياً — البيانات محفوظة بالطابور', 'warn');
     return;
@@ -1127,7 +1150,7 @@ function renderAdminPanel() {
         <form class="grid2" style="margin:10px 0 12px" onsubmit="addUser(event)">
           <div class="field"><label class="lbl">الاسم</label><input id="nu-name" class="inp" required></div>
           <div class="field"><label class="lbl">اسم الدخول</label><input id="nu-u" class="inp" dir="ltr" required></div>
-          <div class="field"><label class="lbl">كلمة المرور</label><input id="nu-p" class="inp" dir="ltr" value="1234" required></div>
+          <div class="field"><label class="lbl">كلمة المرور</label><input id="nu-p" class="inp" dir="ltr" minlength="6" required></div>
           <div class="field"><label class="lbl">الدور</label>
             <select id="nu-r" class="inp">
               <option value="subcontractor">subcontractor</option>
@@ -1287,29 +1310,28 @@ function render() {
   </div>`;
 }
 
-function changePassword() {
-  const me = state.users.find(x => x.u === state.user.u);
-  if (!me) return;
+async function changePassword() {
   const old = prompt('كلمة السر الحالية'); if (old === null) return;
-  if (old !== me.p) { toast('كلمة السر الحالية غير صحيحة', 'err'); return; }
   const n = prompt('كلمة السر الجديدة (6 خانات على الأقل)'); if (n === null) return;
-  if (n.length < 6) { toast('كلمة السر قصيرة', 'warn'); return; }
   if (prompt('أعد كتابة كلمة السر الجديدة') !== n) { toast('الكلمتان غير متطابقتين', 'warn'); return; }
-  me.p = n; state.user = me; saveState(); render();
-  toast('تم تغيير كلمة السر', 'ok');
+  const r = await userDo('user_password', { old, p: n });
+  if (r) { state.user.session = r.session; saveState(); toast('تم تغيير كلمة السر', 'ok'); }
 }
 function quickLogin(u, p) { document.getElementById('lu').value = u; document.getElementById('lp').value = p; }
-function doLogin(e) {
+async function doLogin(e) {
   e.preventDefault();
   const u = document.getElementById('lu').value.trim().toLowerCase();
   const p = document.getElementById('lp').value;
-  const found = state.users.find(x => x.u === u && x.p === p);
-  if (!found) { toast('بيانات الدخول غير صحيحة', 'err'); return; }
-  if (!found.active) { toast('هذا الحساب موقوف من الإدارة', 'warn'); return; }
-  state.user = found;
-  if (found.role === 'viewer') state.tab = 'summary';
+  state.user = null;
+  let r;
+  try { r = await userCall('user_login', { u, p }); }
+  catch { toast('أول دخول بحاجة إلى إنترنت', 'warn'); return; }
+  if (!r.ok) { toast(r.error || 'بيانات الدخول غير صحيحة', 'err'); return; }
+  state.user = { ...r.user, session: r.session };
+  state.users = r.users;
+  if (r.user.role === 'viewer') state.tab = 'summary';
   saveState();
-  toast('أهلاً ' + found.name, 'ok');
+  toast('أهلاً ' + r.user.name, 'ok');
   render();
   runSync(true);
 }
@@ -1451,33 +1473,24 @@ async function saveVessel(e) {
   toast(`تم تحديث بيانات مادة ${s.label}`, 'ok');
   runSync(true);
 }
-function addUser(e) {
+async function addUser(e) {
   e.preventDefault();
-  const u = document.getElementById('nu-u').value.trim().toLowerCase();
-  if (state.users.some(x => x.u === u)) { toast('اسم الدخول مستخدم مسبقاً', 'warn'); return; }
-  const newUser = {
+  const r = await userDo('user_add', {
     name: document.getElementById('nu-name').value.trim(),
-    u, p: document.getElementById('nu-p').value,
-    role: document.getElementById('nu-r').value, active: true
-  };
-  state.users.push(newUser);
-  saveState();
-  toast('تمت إضافة المستخدم', 'ok');
-  render();
+    u: document.getElementById('nu-u').value.trim().toLowerCase(),
+    p: document.getElementById('nu-p').value,
+    role: document.getElementById('nu-r').value
+  });
+  if (r) toast('تمت إضافة المستخدم', 'ok');
 }
 function toggleUser(u) {
   if (u === 'admin') { toast('لا يمكن تعطيل حساب المشرف الرئيسي', 'warn'); return; }
-  state.users = state.users.map(x => x.u === u ? { ...x, active: !x.active } : x);
-  saveState();
-  render();
+  userDo('user_toggle', { u });
 }
 async function deleteUserAccount(u) {
   if (!u || u === 'admin') { toast('لا يمكن حذف حساب المشرف الرئيسي', 'warn'); return; }
   if (!confirm(`حذف حساب الموظف "${u}" نهائياً؟`)) return;
-  state.users = state.users.filter(x => x.u !== u);
-  saveState();
-  render();
-  toast(`تم حذف الحساب ${u}`, 'ok');
+  if (await userDo('user_delete', { u })) toast(`تم حذف الحساب ${u}`, 'ok');
 }
 function toggleSheet(k) {
   const has = state.enabledSheets.includes(k);
