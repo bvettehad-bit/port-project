@@ -695,7 +695,7 @@ function renderCertModal() {
     </div>`;
 }
 
-async function compressDataUrl(dataUrl, maxWidth = 1280, quality = 0.72) {
+async function compressDataUrl(dataUrl, maxWidth = 1600, quality = 0.8) {
   if (!dataUrl || dataUrl.startsWith('data:image/svg+xml')) return dataUrl;
   return new Promise(resolve => {
     const img = new Image();
@@ -881,6 +881,7 @@ async function runSync(silent = false, only = '') {
       await pushOutbox();
       await pushEntries();
       if (await pullFromSheet(only)) changed = true;
+      if (await loadChecks(state.activeSheet)) changed = true;
     } while (syncAgain && !state.offlineSim);
     ok = true;
     state.lastSyncAt = nowStamp();
@@ -953,8 +954,8 @@ function renderEntry() {
       <div class="auto-box"><span class="auto-lbl">الشفت (${sc === 1 ? 'صباحي' : 'مسائي'})</span><span class="auto-val ${sc === 1 ? 's1' : 's2'}">كود ${sc} (${sc === 1 ? 'A' : 'B'})</span></div>
     </div>
     <div class="grid2">
-      <div class="field"><label class="lbl">رقم السيارة *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 198282" value="${state.draftTruck}" oninput="state.draftTruck=this.value"></div>
-      <div class="field"><label class="lbl">رقم كرت القبان *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 706504" value="${state.draftCard}" oninput="state.draftCard=this.value"></div>
+      <div class="field"><label class="lbl">رقم السيارة *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 198282" value="${state.draftTruck}" oninput="state.draftTruck=this.value" onchange="warnDup('truck',this.value)"></div>
+      <div class="field"><label class="lbl">رقم كرت القبان *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 706504" value="${state.draftCard}" oninput="state.draftCard=this.value" onchange="warnDup('card',this.value)"></div>
       <div class="field full"><label class="lbl">اسم السائق *</label><input class="inp" placeholder="أدخل اسم السائق" value="${state.draftDriver}" oninput="state.draftDriver=this.value"></div>
       <div class="field"><label class="lbl">الوزن قبل (كغم) *</label><input class="inp num ${bad?'err':''}" type="number" inputmode="numeric" placeholder="21500" value="${state.draftWB}" oninput="state.draftWB=this.value;updateNet()"></div>
       <div class="field"><label class="lbl">الوزن بعد (كغم) *</label><input class="inp num ${bad?'err':''}" type="number" inputmode="numeric" placeholder="61500" value="${state.draftWA}" oninput="state.draftWA=this.value;updateNet()"></div>
@@ -1008,13 +1009,14 @@ function renderList() {
   });
   const pCnt = st.list.filter(e => e.status === 'pending').length;
   return `
+    ${state.user.role !== 'viewer' ? `<button type="button" class="btn-main" style="margin-bottom:8px" onclick="openReview()">🔍 مطابقة الصور (${uncheckedList().length} غير مدققة)</button>` : ''}
     <input class="inp" style="min-height:42px;font-size:13.5px" placeholder="بحث برقم السيارة، الكرت، السائق، أو ID..." value="${state.search}" oninput="state.search=this.value;render()">
     <div class="pills">
       ${[['all',`الكل (${st.count})`],...(pCnt?[['pend',`بالانتظار (${pCnt})`]]:[]),['s1','شفت 1'],['s2','شفت 2'],['et','اتحاد'],['pr','خاص']].map(([k,l])=>`<button type="button" class="pill ${state.filter===k?'active':''}" onclick="state.filter='${k}';render()">${l}</button>`).join('')}
     </div>
     ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;padding:28px">لا توجد نقلات مطابقة في مادة ${state.activeSheet}</div>` :
-    filtered.slice(0, 60).map(e => `
-      <div class="entry ${e.status==='pending'?'pending':''}">
+    filtered.slice(0, logLimit).map(e => `
+      <div class="entry ${e.status==='pending'?'pending':''}" style="${isDupCard(e)?'border:2px solid #dc2626;background:#fef2f2':''}">
         <div class="entry-hd">
           <div style="display:flex;align-items:center;gap:8px">
             <div class="id-box ltr">#${e.id}</div>
@@ -1031,6 +1033,7 @@ function renderList() {
           <div><div style="font-size:10.5px;color:var(--text-muted)">بعد (كغم)</div><div style="font-size:13px;font-weight:800" class="ltr">${fmtN(e.wa)}</div></div>
           <div><div style="font-size:10.5px;color:var(--text-muted)">الصافي (كغم)</div><div style="font-size:13px;font-weight:800" class="ltr" style="color:var(--green-700)">${fmtN(e.net)}</div></div>
         </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;font-size:11.5px;font-weight:800">${entryNotes(e)}</div>
         <div class="entry-ft">
           <div><div>${e.date}</div><div>بواسطة <strong>${e.emp}</strong> • التراكمي <strong class="ltr">${fmtT(e.sum)}</strong> طن</div></div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
@@ -1040,7 +1043,7 @@ function renderList() {
           </div>
         </div>
       </div>`).join('')}
-    ${filtered.length > 60 ? `<div class="card" style="text-align:center;font-size:12px;color:var(--text-muted)">معروض آخر 60 من ${filtered.length} — استخدم البحث للباقي</div>` : ''}`;
+    ${filtered.length > logLimit ? `<button type="button" class="btn-main" onclick="showMore()">عرض 60 نقلة أقدم (معروض ${logLimit} من ${filtered.length})</button>` : ''}`;
 }
 
 function renderSummary() {
@@ -1261,6 +1264,163 @@ function renderWaModal() {
     </div>`;
 }
 
+// ---------- التكرار ----------
+const sheetList = () => state.entries[state.activeSheet] || [];
+const sameCount = (field, v) => sheetList().filter(x => String(x[field]).trim() === String(v).trim()).length;
+const isDupCard = e => sameCount('card', e.card) > 1;
+function warnDup(field, value) {
+  if (!String(value).trim()) return;
+  const hit = sheetList().find(x => String(x[field]).trim() === String(value).trim());
+  if (hit) toast(`تنبيه: ${field === 'card' ? 'رقم الكرت' : 'رقم السيارة'} مسجل من قبل (نقلة #${hit.id || 'بالانتظار'})`, 'warn');
+}
+
+// ---------- المطابقة ----------
+const checkKey = e => [e.card, e.truck, Number(e.wb), Number(e.wa)].join('|');
+const checkOf = e => ((state.checks || {})[state.activeSheet] || {})[checkKey(e)];
+const byId = (a, b) => (a.id || 1e9) - (b.id || 1e9);
+const uncheckedList = () => sheetList().filter(e => e.img && !checkOf(e)).sort(byId);
+async function loadChecks(sheet) {
+  try {
+    const r = await userCall('user_checks', { sheet });
+    if (!r.ok) return false;
+    const before = JSON.stringify((state.checks || {})[sheet] || {});
+    state.checks = { ...state.checks, [sheet]: r.checks };
+    return before !== JSON.stringify(r.checks);
+  } catch { return false; }
+}
+function entryNotes(e) {
+  const c = checkOf(e);
+  const mark = !e.img ? '' : !c ? '<span style="color:#64748b">⏳ غير مدققة</span>'
+    : c.s === 'ok' ? `<span style="color:#15803d">✅ مدققة — ${c.by}</span>`
+    : `<span style="color:#dc2626">⚠️ فيها غلط — ${c.by}</span>`;
+  return mark + (isDupCard(e) ? '<span style="color:#dc2626">• كرت مكرر</span>' : '')
+    + (sameCount('truck', e.truck) > 1 ? '<span style="color:#c2410c">• سيارة مكررة</span>' : '');
+}
+const photos = new Map();
+function photoData(img) {
+  const id = (String(img).match(/^https:\/\/drive\.google\.com\/.*[?&]id=([\w-]+)/) || [])[1];
+  if (!id) return Promise.resolve(img);
+  if (!photos.has(id)) {
+    const job = userCall('user_image', { id }).then(r => {
+      if (r.auth === false) { closeReview(); authLost(); }
+      if (!r.ok) throw new Error(r.error || 'تعذر تحميل الصورة');
+      return r.data;
+    });
+    job.catch(() => photos.delete(id));
+    photos.set(id, job);
+    if (photos.size > 15) photos.delete(photos.keys().next().value);
+  }
+  return photos.get(id);
+}
+let review = null;
+function openReview(uid) {
+  const list = uid ? sheetList().filter(e => e.img).sort(byId) : uncheckedList();
+  if (!list.length) { toast('لا يوجد صور للمطابقة', 'ok'); return; }
+  review = { sheet: state.activeSheet, ids: list.map(e => e.uid), i: Math.max(0, list.findIndex(e => e.uid === uid)) };
+  const box = document.createElement('div');
+  box.id = 'review';
+  box.style.cssText = 'position:fixed;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column;direction:rtl';
+  document.body.appendChild(box);
+  history.pushState({ review: 1 }, '');
+  showReview();
+}
+function closeReview() {
+  if (!review) return;
+  review = null;
+  document.getElementById('review').remove();
+  if (history.state && history.state.review) history.back();
+  render();
+}
+window.addEventListener('popstate', () => { if (review && !(history.state && history.state.review)) closeReview(); });
+function step(d) {
+  const n = review.i + d;
+  if (n < 0) return;
+  if (n >= review.ids.length) { toast('خلصت القائمة', 'ok'); closeReview(); return; }
+  review.i = n;
+  showReview();
+}
+function showReview() {
+  const uid = review.ids[review.i];
+  const e = (state.entries[review.sheet] || []).find(x => x.uid === uid);
+  if (!e) { closeReview(); return; }
+  const box = document.getElementById('review');
+  const can = state.user.role !== 'viewer';
+  const row = (l, v) => `<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;padding:2px 0"><span style="color:#64748b">${l}</span><bdi>${v}</bdi></div>`;
+  const b = 'border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;flex:1;';
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:800">
+      <span>${review.i + 1} من ${review.ids.length} • نقلة #${e.id}</span>
+      <button type="button" id="rv-x" style="${b}flex:0;padding:6px 14px">✕</button>
+    </div>
+    <div id="rv-pic" style="flex:1;overflow:auto;background:#0f172a;color:#fff;text-align:center;min-height:0">جاري تحميل الصورة...</div>
+    <div style="padding:8px 14px">
+      ${row('الكرت', e.card)}${row('السيارة', e.truck)}${row('قبل', fmtN(e.wb))}${row('بعد', fmtN(e.wa))}${row('الصافي', fmtN(e.net))}
+      <div style="font-size:12px;font-weight:800;display:flex;gap:6px;flex-wrap:wrap">${entryNotes(e)}</div>
+      ${can ? `<div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="rv-ok" style="${b}background:#15803d;color:#fff">✅ مطابق</button><button type="button" id="rv-bad" style="${b}background:#fee2e2;color:#b91c1c">⚠️ فيه غلط</button></div>` : ''}
+      <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="rv-prev" style="${b}">السابق</button><button type="button" id="rv-next" style="${b}">التالي</button></div>
+    </div>`;
+  const on = (id, fn) => { const el = box.querySelector(id); if (el) el.onclick = fn; };
+  on('#rv-x', closeReview); on('#rv-prev', () => step(-1)); on('#rv-next', () => step(1));
+  on('#rv-ok', () => mark(e, 'ok')); on('#rv-bad', () => mark(e, 'bad'));
+  const pic = box.querySelector('#rv-pic');
+  // سحب بالإصبع للتنقل (فقط عندما تكون الصورة غير مكبرة)
+  let sx = null, sy = 0;
+  pic.ontouchstart = ev => { const im = pic.querySelector('img'); sx = ev.touches.length === 1 && !(im && im.dataset.big === '1') ? ev.touches[0].clientX : null; sy = ev.touches[0].clientY; };
+  pic.ontouchend = ev => {
+    if (sx === null) return;
+    const dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) step(dx > 0 ? 1 : -1);
+  };
+  photoData(e.img).then(src => {
+    if (!review || review.ids[review.i] !== uid) return;
+    pic.innerHTML = '';
+    const im = document.createElement('img');
+    im.src = src;
+    im.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain';
+    // كبسة للتكبير على مكان الكبسة، وكبسة ثانية للتصغير
+    im.onclick = ev => {
+      const big = im.dataset.big === '1';
+      const r = im.getBoundingClientRect();
+      const fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height;
+      im.dataset.big = big ? '' : '1';
+      im.style.cssText = big ? 'display:block;width:100%;height:100%;object-fit:contain' : 'display:block;width:280%;max-width:none;height:auto';
+      if (!big) { pic.scrollLeft = 0; const n = im.getBoundingClientRect(), v = pic.getBoundingClientRect();
+        pic.scrollBy(n.left + fx * n.width - (v.left + v.width / 2), n.top + fy * n.height - (v.top + v.height / 2)); }
+    };
+    pic.appendChild(im);
+    review.ids.slice(review.i + 1, review.i + 3).forEach(id => {
+      const nx = (state.entries[review.sheet] || []).find(x => x.uid === id);
+      if (nx) photoData(nx.img).catch(() => {});
+    });
+  }).catch(err => { if (review && review.ids[review.i] === uid) pic.textContent = err.message === 'Failed to fetch' ? 'تأكد من الإنترنت' : err.message; });
+}
+async function mark(e, status) {
+  const sheet = review.sheet, key = checkKey(e);
+  review.busy = true;
+  document.querySelectorAll('#rv-ok,#rv-bad').forEach(x => x.disabled = true);
+  try {
+    const r = await userCall('user_check', { sheet, key, status });
+    if (r.auth === false) { closeReview(); authLost(); return; }
+    if (!r.ok) throw new Error(r.error);
+    state.checks = { ...state.checks, [sheet]: { ...(state.checks || {})[sheet], [key]: { s: status, by: r.by } } };
+    saveState();
+    if (review) step(1);
+  } catch {
+    toast('ما انحفظت العلامة، تأكد من الإنترنت', 'warn');
+    if (review) showReview();
+  }
+}
+
+let logLimit = 60;
+function showMore() {
+  // نحافظ على مكان السكرول بعد إعادة الرسم
+  const pos = [...document.querySelectorAll('*')].filter(x => x.scrollTop > 0).map(x => [x.className, x.scrollTop]);
+  const y = window.scrollY;
+  logLimit += 60;
+  render();
+  pos.forEach(([c, t]) => { const el = c && document.getElementsByClassName(c)[0]; if (el) el.scrollTop = t; });
+  window.scrollTo(0, y);
+}
 function render() {
   const root = document.getElementById('app');
   if (!state.user) { root.innerHTML = renderLogin(); return; }
@@ -1372,6 +1532,8 @@ function submitEntry(e) {
   if (!(wb > 0 && wa > wb)) { state.formErr = 'الوزن بعد يجب أن يكون أكبر من الوزن قبل'; render(); return; }
   if (!state.draftFleet) { state.formErr = 'اختر اتحاد أو خاص'; render(); return; }
   state.formErr = '';
+  warnDup('card', state.draftCard);
+  warnDup('truck', state.draftTruck);
   const sc = shiftNow();
   state.entries[state.activeSheet].push({
     uid: makeUid(), id: 0, date: localStamp(), shift: sc,
@@ -1392,10 +1554,24 @@ function submitEntry(e) {
   }
 }
 function openPhoto(uid, card, truck, wb, wa) {
+  if ((state.entries[state.activeSheet] || []).some(x => x.uid === uid && x.img)) { openReview(uid); return; }
   const entry = (state.entries[state.activeSheet] || []).find(x => x.uid === uid);
   const src = (entry && entry.img) ? entry.img : sampleCard(card, truck, wb, wa);
-  state.photoModal = { src, title: `كرت #${card} — سيارة ${truck}` };
+  const title = `كرت #${card} — سيارة ${truck}`;
+  const id = (String(src).match(/^https:\/\/drive\.google\.com\/.*[?&]id=([\w-]+)/) || [])[1];
+  if (id) { loadPhoto(id, title); return; }
+  state.photoModal = { src, title };
   render();
+}
+async function loadPhoto(id, title) {
+  toast('جاري تحميل الصورة...', 'ok');
+  try {
+    const r = await userCall('user_image', { id });
+    if (r.auth === false) { authLost(); return; }
+    if (!r.ok) { toast(r.error || 'تعذر تحميل الصورة', 'err'); return; }
+    state.photoModal = { src: r.data, title };
+    render();
+  } catch { toast('تعذر تحميل الصورة، تأكد من الإنترنت', 'warn'); }
 }
 async function confirmDel() {
   if (!canDelete()) { toast('الحذف غير متاح لهذا الحساب حالياً', 'err'); return; }
