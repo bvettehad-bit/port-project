@@ -10,7 +10,7 @@ o.call(this)};})();
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#112b42" />
 <title>تحميل الميناء — Bureau Veritas</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root {
     --navy-950:#0a1b2b;--navy-900:#112b42;--navy-800:#193c5b;--navy-700:#24527a;
@@ -1039,6 +1039,7 @@ function renderList() {
           <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end">
             <button type="button" class="mini-btn cert" onclick="openCert('${e.uid}')">شهادة</button>
             ${e.img?`<button type="button" class="mini-btn" onclick="openPhoto('${e.uid}','${e.card}','${e.truck}',${e.wb},${e.wa})">الصورة</button>`:''}
+            ${state.user.role !== 'viewer' && e.status !== 'pending' ? `<button type="button" class="mini-btn" onclick="openEdit('${e.uid}')">✏️ تعديل</button>` : ''}
             ${delAllowed ? `<button type="button" class="mini-btn del" onclick="state.delModal='${e.uid}';render()">حذف</button>` : ''}
           </div>
         </div>
@@ -1350,6 +1351,7 @@ function showReview() {
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:800">
       <span>${review.i + 1} من ${review.ids.length} • نقلة #${e.id}</span>
+      ${can ? `<button type="button" id="rv-edit" style="${b}flex:0;padding:6px 14px;white-space:nowrap">✏️ تعديل</button>` : ''}
       <button type="button" id="rv-x" style="${b}flex:0;padding:6px 14px">✕</button>
     </div>
     <div id="rv-pic" style="flex:1;overflow:auto;background:#0f172a;color:#fff;text-align:center;min-height:0">جاري تحميل الصورة...</div>
@@ -1360,6 +1362,7 @@ function showReview() {
       <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="rv-prev" style="${b}">السابق</button><button type="button" id="rv-next" style="${b}">التالي</button></div>
     </div>`;
   const on = (id, fn) => { const el = box.querySelector(id); if (el) el.onclick = fn; };
+  on('#rv-edit', () => openEdit(e.uid));
   on('#rv-x', closeReview); on('#rv-prev', () => step(-1)); on('#rv-next', () => step(1));
   on('#rv-ok', () => mark(e, 'ok')); on('#rv-bad', () => mark(e, 'bad'));
   const pic = box.querySelector('#rv-pic');
@@ -1409,6 +1412,50 @@ async function mark(e, status) {
     toast('ما انحفظت العلامة، تأكد من الإنترنت', 'warn');
     if (review) showReview();
   }
+}
+
+// ---------- التعديل ----------
+function closeEdit() { const el = document.getElementById('edit'); if (el) el.remove(); }
+window.addEventListener('popstate', closeEdit);
+function openEdit(uid) {
+  const e = sheetList().find(x => x.uid === uid);
+  if (!e) return;
+  const sheet = state.activeSheet;
+  const old = { card: e.card, truck: e.truck, wb: Number(e.wb), wa: Number(e.wa) };
+  closeEdit();
+  const box = document.createElement('div');
+  box.id = 'edit';
+  box.style.cssText = 'position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:16px;direction:rtl';
+  const field = (k, label, num) => `<div class="field"><label class="lbl">${label}</label><input class="inp ${num ? 'num' : ''}" id="ed-${k}" ${num ? 'inputmode="numeric"' : ''}></div>`;
+  box.innerHTML = `<h2 class="card-title">تعديل نقلة #${e.id}</h2>
+    ${field('truck', 'رقم السيارة', 1)}${field('card', 'رقم الكرت', 1)}${field('driver', 'اسم السائق')}${field('wb', 'الوزن قبل (كغم)', 1)}${field('wa', 'الوزن بعد (كغم)', 1)}
+    <div class="field"><label class="lbl">نوع النقل</label><select class="inp" id="ed-fleet"><option value="ettehad">الاتحاد</option><option value="private">خاص</option></select></div>
+    <button type="button" class="btn-main" id="ed-save" style="margin-top:12px">حفظ التعديل</button>
+    <button type="button" class="btn-main" id="ed-cancel" style="margin-top:8px;background:#64748b">إلغاء</button>`;
+  document.body.appendChild(box);
+  const get = k => box.querySelector('#ed-' + k);
+  ['truck', 'card', 'driver', 'wb', 'wa', 'fleet'].forEach(k => get(k).value = e[k]);
+  get('cancel').onclick = closeEdit;
+  get('save').onclick = async () => {
+    const n = { truck: get('truck').value.trim(), card: get('card').value.trim(), driver: get('driver').value.trim(), wb: Number(get('wb').value), wa: Number(get('wa').value), fleet: get('fleet').value };
+    if (!n.truck || !n.card || !n.driver) { toast('عبّي كل الخانات', 'warn'); return; }
+    if (!(n.wb > 0 && n.wa > n.wb)) { toast('الوزن بعد يجب أن يكون أكبر من الوزن قبل', 'warn'); return; }
+    get('save').disabled = true;
+    try {
+      const r = await userCall('user_edit', { sheet, old, entry: n });
+      if (r.auth === false) { closeEdit(); closeReview(); authLost(); return; }
+      if (!r.ok) { toast(r.error || 'تعذر التعديل', 'err'); get('save').disabled = false; return; }
+      closeEdit();
+      toast('تم التعديل', 'ok');
+      Object.assign(e, n, { net: n.wa - n.wb });
+      await runSync(true);
+      if (review) {
+        const now = sheetList().find(x => checkKey(x) === checkKey(n));
+        if (now) review.ids[review.i] = now.uid;
+        showReview();
+      } else render();
+    } catch { toast('ما انحفظ التعديل، تأكد من الإنترنت', 'warn'); get('save').disabled = false; }
+  };
 }
 
 let logLimit = 60;
