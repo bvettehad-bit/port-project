@@ -492,7 +492,13 @@ function sendWhatsAppNow() {
   const activeKey = (state.waModalSheet && state.waModalSheet.key) || state.activeSheet;
   const text = ta ? ta.value.trim() : buildWhatsAppText(activeKey);
   if (!text) return;
-  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  if (window.AndroidSaver && AndroidSaver.share && lastExport && text.includes(lastExport.name)) {
+    // النص يُنسخ أيضاً لأن واتساب قد لا يعرضه مع الملفات
+    if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    AndroidSaver.share(lastExport.name, lastExport.type, lastExport.base64, text);
+  } else {
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+  }
   toast('تم فتح واتساب مع نص التحديث', 'ok');
 }
 function copyWhatsAppText() {
@@ -641,7 +647,11 @@ async function shareCertPdf() {
     toast('جاري تجهيز الشهادة...');
     file = await buildCertPdf();
   } catch (err) { toast(err.message, 'err'); return; }
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+  if (window.AndroidSaver && AndroidSaver.share) {
+    const reader = new FileReader();
+    reader.onload = () => AndroidSaver.share(file.name, 'application/pdf', reader.result.split(',')[1], '');
+    reader.readAsDataURL(file);
+  } else if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file] });
     } catch (err) {
@@ -1740,6 +1750,7 @@ function toggleSheet(k) {
 }
 // تنزيل التبويب من Google Sheet نفسه بنفس تنسيقه
 let exporting = false;
+let lastExport = null;
 async function exportCsv(openWa = false) {
   if (exporting) return;
   if (state.offlineSim) { toast('لا يمكن التصدير بدون نت', 'warn'); return; }
@@ -1756,6 +1767,7 @@ async function exportCsv(openWa = false) {
     const bytes = Uint8Array.from(atob(res.base64), ch => ch.charCodeAt(0));
     const filename = buildExportFilename(key).replace(/\.csv$/, '.xlsx');
     saveFile(new File([bytes], filename, { type: res.mimeType }));
+    lastExport = { name: filename, type: res.mimeType, base64: res.base64 };
     toast(`تم تنزيل ${filename}`, 'ok');
     if (openWa) openWhatsAppModal(key, filename);
   } catch (err) {
@@ -1774,7 +1786,30 @@ function exportAuditCsv() {
 setInterval(() => { const el = document.getElementById('live-clk'); if (el) el.textContent = clockNow(); }, 1000);
 render();
 runSync(true);
-setInterval(() => { if (!document.hidden) runSync(true, state.activeSheet); }, 30000);
+// كل 15 ثانية سؤال خفيف "تغير إشي؟"، ومزامنة كاملة عند التغيير أو كل 3 دقائق
+let lastVer = '', lastFull = Date.now(), checking = false;
+async function checkChanges() {
+  if (checking || document.hidden || !state.user || state.offlineSim) return;
+  checking = true;
+  try {
+    let v = lastVer;
+    try {
+      const r = await userCall('user_ver');
+      if (r.auth === false) { authLost(); return; }
+      if (r.ok) v = r.v;
+    } catch {}
+    const age = Date.now() - lastFull;
+    const waiting = (state.outbox || []).length || Object.values(state.entries || {}).some(l => l.some(e => e.status === 'pending'));
+    if (v !== lastVer || age >= 180000 || (waiting && age >= 60000)) {
+      lastFull = Date.now();
+      const before = state.lastSyncAt;
+      await runSync(true, state.activeSheet);
+      if (state.lastSyncAt !== before) lastVer = v;
+    }
+  } finally { checking = false; }
+}
+setInterval(checkChanges, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkChanges(); });
 window.addEventListener('online', () => runSync(true));
 </script>
 </body>
