@@ -22,7 +22,7 @@ o.call(this)};})();
     --surface:#fff;--surface-muted:#f7f9fc;--canvas:#eef2f6;
     --border:#d8e1ea;--border-strong:#b8c7d6;
     --text-primary:#0f2030;--text-secondary:#43576b;--text-muted:#697d90;
-    --r-sm:10px;--r-md:14px;--r-lg:18px;--r-xl:22px;
+    --ink:#112b42;--r-sm:10px;--r-md:14px;--r-lg:18px;--r-xl:22px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:#dce3ec;color:var(--text-primary);direction:rtl;min-height:100%;}
@@ -36,10 +36,10 @@ o.call(this)};})();
   .brand{display:flex;align-items:center;gap:10px;min-width:0;}
   .logo-box{width:42px;height:42px;border-radius:10px;background:#fff;border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:2px;overflow:hidden;}
   .logo-box img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block;}
-  .brand h1{margin:0;font-size:15.5px;font-weight:800;line-height:1.2;}
-  .brand-sub{font-size:11px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .brand h1{margin:0;font-size:19.6px;font-weight:800;line-height:1.2;}
+  .brand-sub{font-size:14.0px;color:rgba(255,255,255,.82);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .hdr-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
-  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;cursor:pointer;white-space:nowrap;}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:14.0px;font-weight:700;border:1px solid transparent;cursor:pointer;white-space:nowrap;}
   .chip.on{background:rgba(16,185,129,.2);color:#a7f3d0;border-color:rgba(16,185,129,.4);}
   .chip.off{background:rgba(245,158,11,.24);color:#fde68a;border-color:rgba(245,158,11,.5);}
   .chip.sync{background:rgba(56,189,248,.22);color:#bae6fd;border-color:rgba(56,189,248,.45);}
@@ -47,30 +47,30 @@ o.call(this)};})();
   .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
   .icon-btn{width:33px;height:33px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
   .hv-bar{margin-top:10px;padding:9px 11px;border-radius:var(--r-md);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .hv-lbl{font-size:10.5px;color:rgba(255,255,255,.72);font-weight:600;display:block;}
-  .hv-val{font-size:13.5px;font-weight:800;color:#fff;}
+  .hv-lbl{font-size:14.0px;color:rgba(255,255,255,.72);font-weight:600;display:block;}
+  .hv-val{font-size:17.4px;font-weight:800;color:#fff;}
   .hv-val.teal{color:#5eead4;}.hv-val.amber{color:#fbbf24;}
 
-  .banner{margin:10px 12px 0;padding:9px 12px;border-radius:var(--r-md);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-  .banner.lock{background:var(--navy-50);color:var(--navy-900);border:1px solid var(--border-strong);}
+  .banner{margin:10px 12px 0;padding:9px 12px;border-radius:var(--r-md);font-size:15.1px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .banner.lock{background:var(--navy-50);color:var(--ink);border:1px solid var(--border-strong);}
   .banner.pending{background:var(--amber-50);color:#92400e;border:1px solid #fcd34d;}
   .banner.sim{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;}
-  .banner button{border:none;background:var(--amber-500);color:#fff;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+  .banner button{border:none;background:var(--amber-500);color:#fff;font-size:14.6px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;}
 
   .sheets-wrap{padding:10px 12px 2px;display:flex;gap:8px;overflow-x:auto;}
-  .sheet-pill{flex:1 0 auto;min-width:96px;border:1.5px solid var(--border);background:#fff;color:var(--text-secondary);border-radius:var(--r-md);padding:8px 11px;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
-  .sheet-pill.active{background:var(--navy-900);color:#fff;border-color:var(--navy-900);}
-  .sheet-pill-name{font-size:14px;font-weight:800;}
-  .sheet-pill-vessel{font-size:10.5px;opacity:.78;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .sheet-pill-sub{font-size:11px;opacity:.88;font-weight:600;}
+  .sheet-pill{flex:1 0 auto;min-width:96px;border:1.5px solid var(--border);background:var(--surface);color:var(--text-secondary);border-radius:var(--r-md);padding:8px 11px;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:2px;}
+  .sheet-pill.active{background:var(--navy-900);color:#fff;border-color:var(--ink);}
+  .sheet-pill-name{font-size:17.9px;font-weight:800;}
+  .sheet-pill-vessel{font-size:14.0px;opacity:.78;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sheet-pill-sub{font-size:14.0px;opacity:.88;font-weight:600;}
   .sheet-pill.active .sheet-pill-sub,.sheet-pill.active .sheet-pill-vessel{color:#fbbf24;opacity:1;}
 
   main{flex:1;padding:10px 12px 88px;display:flex;flex-direction:column;gap:11px;}
-  .card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;box-shadow:0 2px 8px rgba(17,43,66,.05);}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:14px;box-shadow:0 2px 8px rgba(17,43,66,.05);}
   .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
-  .card-title{margin:0;font-size:14.5px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:6px;}
-  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;}
-  .b-navy{background:var(--navy-100);color:var(--navy-900);}
+  .card-title{margin:0;font-size:18.5px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:6px;}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:14.0px;font-weight:700;white-space:nowrap;flex-shrink:0;}
+  .b-navy{background:var(--navy-100);color:var(--ink);}
   .b-teal{background:#ccfbf1;color:var(--teal-700);}
   .b-amber{background:var(--amber-100);color:var(--amber-600);}
   .b-green{background:var(--green-100);color:var(--green-700);}
@@ -78,134 +78,165 @@ o.call(this)};})();
 
   .auto-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px;}
   .auto-box{background:var(--surface-muted);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 9px;}
-  .auto-lbl{font-size:10.5px;color:var(--text-muted);font-weight:700;display:block;}
-  .auto-val{font-size:13px;font-weight:800;color:var(--navy-900);}
+  .auto-lbl{font-size:14.0px;color:var(--text-muted);font-weight:700;display:block;}
+  .auto-val{font-size:16.2px;font-weight:800;color:var(--ink);}
   .auto-val.s1{color:var(--teal-700);}.auto-val.s2{color:var(--amber-600);}
 
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
   .field{display:flex;flex-direction:column;gap:4px;}
   .field.full{grid-column:1/-1;}
-  .lbl{font-size:12px;font-weight:700;color:var(--text-secondary);display:flex;justify-content:space-between;}
-  .inp{width:100%;min-height:46px;padding:8px 11px;border-radius:var(--r-md);border:1.5px solid var(--border-strong);background:#fff;font-size:15px;font-weight:700;color:var(--text-primary);outline:none;}
+  .lbl{font-size:15.1px;font-weight:700;color:var(--text-secondary);display:flex;justify-content:space-between;}
+  .inp{width:100%;min-height:46px;padding:8px 11px;border-radius:var(--r-md);border:1.5px solid var(--border-strong);background:var(--surface);font-size:19.0px;font-weight:700;color:var(--text-primary);outline:none;}
   .inp:focus{border-color:var(--navy-700);box-shadow:0 0 0 3px rgba(36,82,122,.14);}
   .inp.err{border-color:var(--red-600);}
 
   .net-box{grid-column:1/-1;border-radius:var(--r-md);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid var(--border);background:var(--navy-50);}
   .net-box.valid{background:var(--green-50);border-color:#6ee7b7;}
   .net-box.bad{background:var(--red-50);border-color:#fca5a5;}
-  .net-val{font-size:19px;font-weight:800;color:var(--navy-900);}
+  .net-val{font-size:21.3px;font-weight:800;color:var(--ink);}
   .net-box.valid .net-val{color:var(--green-700);}
-  .net-box.bad .net-val{color:var(--red-700);font-size:13px;}
+  .net-box.bad .net-val{color:var(--red-700);font-size:16.2px;}
 
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  .seg button{min-height:46px;border-radius:var(--r-md);border:2px solid var(--border);background:var(--surface-muted);color:var(--text-secondary);font-size:14px;font-weight:800;cursor:pointer;}
-  .seg button.act-e{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
+  .seg button{min-height:46px;border-radius:var(--r-md);border:2px solid var(--border);background:var(--surface-muted);color:var(--text-secondary);font-size:17.9px;font-weight:800;cursor:pointer;}
+  .seg button.act-e{background:var(--navy-900);border-color:var(--ink);color:#fff;}
   .seg button.act-p{background:var(--amber-500);border-color:var(--amber-500);color:#fff;}
 
   .photo-row{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;}
-  .photo-btn{min-height:44px;border-radius:var(--r-md);border:1.5px dashed var(--navy-700);background:var(--navy-50);color:var(--navy-900);font-size:13px;font-weight:700;cursor:pointer;}
+  .photo-btn{min-height:44px;border-radius:var(--r-md);border:1.5px dashed var(--navy-700);background:var(--navy-50);color:var(--ink);font-size:16.2px;font-weight:700;cursor:pointer;}
   .photo-btn.sec{border-color:var(--border-strong);background:var(--surface-muted);color:var(--text-secondary);}
   .photo-prev{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--border);background:#0f172a;}
   .photo-prev img{width:100%;max-height:170px;object-fit:cover;display:block;}
-  .photo-bar{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:rgba(10,27,43,.92);color:#fff;font-size:11.5px;font-weight:700;}
-  .photo-bar button{border:none;background:rgba(239,68,68,.28);color:#fecaca;border-radius:7px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
+  .photo-bar{display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:rgba(10,27,43,.92);color:#fff;font-size:14.6px;font-weight:700;}
+  .photo-bar button{border:none;background:rgba(239,68,68,.28);color:#fecaca;border-radius:7px;padding:4px 9px;font-size:14.6px;font-weight:700;cursor:pointer;}
 
-  .btn-main{width:100%;min-height:50px;border:none;border-radius:var(--r-md);background:linear-gradient(135deg,var(--navy-900),var(--navy-700));color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 5px 14px rgba(17,43,66,.22);}
+  .btn-main{width:100%;min-height:50px;border:none;border-radius:var(--r-md);background:linear-gradient(135deg,var(--navy-900),var(--navy-700));color:#fff;font-size:19.6px;font-weight:800;cursor:pointer;box-shadow:0 5px 14px rgba(17,43,66,.22);}
   .btn-main.amber{background:linear-gradient(135deg,var(--amber-500),var(--amber-600));}
   .btn-main.wa{background:linear-gradient(135deg,#15803d,#16a34a);box-shadow:0 5px 14px rgba(21,128,61,.24);}
-  .btn-out{width:100%;min-height:42px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);background:#fff;color:var(--navy-900);font-size:13.5px;font-weight:700;cursor:pointer;}
+  .btn-out{width:100%;min-height:42px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);background:var(--surface);color:var(--ink);font-size:17.4px;font-weight:700;cursor:pointer;}
   .btn-danger{border-color:#fca5a5;color:var(--red-700);background:var(--red-50);}
-  .err-box{margin-top:8px;padding:9px 11px;border-radius:var(--r-sm);background:var(--red-50);border:1px solid #fca5a5;color:var(--red-700);font-size:12px;font-weight:700;}
+  .err-box{margin-top:8px;padding:9px 11px;border-radius:var(--r-sm);background:var(--red-50);border:1px solid #fca5a5;color:var(--red-700);font-size:15.1px;font-weight:700;}
 
   .pills{display:flex;gap:6px;overflow-x:auto;}
-  .pill{flex:0 0 auto;border:1.5px solid var(--border);background:#fff;color:var(--text-secondary);font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;}
-  .pill.active{background:var(--navy-900);border-color:var(--navy-900);color:#fff;}
-  .entry{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .pill{flex:0 0 auto;border:1.5px solid var(--border);background:var(--surface);color:var(--text-secondary);font-size:14.6px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer;}
+  .pill.active{background:var(--navy-900);border-color:var(--ink);color:#fff;}
+  .entry{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;}
   .entry.pending{border-color:#fcd34d;background:#fffdf5;}
   .entry-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-  .id-box{min-width:38px;height:34px;padding:0 7px;border-radius:9px;background:var(--navy-100);color:var(--navy-900);font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;}
+  .id-box{min-width:38px;height:34px;padding:0 7px;border-radius:9px;background:var(--navy-100);color:var(--ink);font-weight:800;font-size:17.4px;display:flex;align-items:center;justify-content:center;}
   .ew-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--surface-muted);border-radius:var(--r-md);padding:7px 9px;}
-  .entry-ft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:11.5px;color:var(--text-muted);font-weight:600;}
-  .mini-btn{border:1px solid var(--border);background:var(--surface-muted);color:var(--navy-900);border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;}
+  .entry-ft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding-top:6px;border-top:1px dashed var(--border);font-size:14.6px;color:var(--text-muted);font-weight:600;}
+  .mini-btn{border:1px solid var(--border);background:var(--surface-muted);color:var(--ink);border-radius:8px;padding:5px 9px;font-size:14.6px;font-weight:700;cursor:pointer;}
   .mini-btn.cert{color:var(--teal-700);background:#f0fdfa;border-color:#99f6e4;}
   .mini-btn.del{color:var(--red-700);background:var(--red-50);border-color:#fecaca;}
 
   .prog{width:100%;height:13px;background:var(--navy-100);border-radius:999px;overflow:hidden;margin:10px 0 6px;}
   .prog-fill{height:100%;background:linear-gradient(90deg,var(--teal-600),var(--navy-700));border-radius:999px;}
   .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
-  .kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;}
-  .kpi-lbl{font-size:11.5px;color:var(--text-muted);font-weight:700;display:block;}
-  .kpi-val{font-size:19px;font-weight:800;color:var(--navy-900);display:block;margin:2px 0;}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--navy-50);font-size:13px;}
+  .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:12px;}
+  .kpi-lbl{font-size:14.6px;color:var(--text-muted);font-weight:700;display:block;}
+  .kpi-val{font-size:21.3px;font-weight:800;color:var(--ink);display:block;margin:2px 0;}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--navy-50);font-size:16.2px;}
   .row:last-child{border-bottom:none;}
 
   .sw{position:relative;width:46px;height:26px;border-radius:999px;border:none;background:#cbd5e1;cursor:pointer;flex-shrink:0;padding:0;}
   .sw.on{background:var(--teal-600);}
-  .sw i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s;}
+  .sw i{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s;}
   .sw.on i{transform:translateX(-20px);}
 
   nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:460px;background:rgba(255,255,255,.97);border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px 8px;z-index:40;box-shadow:0 -4px 18px rgba(17,43,66,.08);}
-  nav button{border:none;background:transparent;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:11px;cursor:pointer;position:relative;font-size:11px;font-weight:700;outline:none;}
-  nav button.active{color:var(--navy-900);background:var(--navy-50);}
-  .nav-bdg{position:absolute;top:2px;left:calc(50% - 17px);min-width:17px;height:17px;border-radius:999px;background:var(--amber-500);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+  nav button{border:none;background:transparent;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 4px;border-radius:11px;cursor:pointer;position:relative;font-size:14.0px;font-weight:700;outline:none;}
+  nav button.active{color:var(--ink);background:var(--navy-50);}
+  .nav-bdg{position:absolute;top:2px;left:calc(50% - 17px);min-width:17px;height:17px;border-radius:999px;background:var(--amber-500);color:#fff;font-size:14.0px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px;}
 
   .login-bg{max-width:460px;min-height:100vh;margin:0 auto;background:linear-gradient(175deg,var(--navy-950),var(--navy-900) 40%,var(--canvas) 40%);padding:28px 16px;display:flex;flex-direction:column;justify-content:center;gap:16px;}
-  .login-card{background:#fff;border-radius:var(--r-xl);padding:18px;box-shadow:0 16px 38px rgba(17,43,66,.18);border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;}
+  .login-card{background:var(--surface);border-radius:var(--r-xl);padding:18px;box-shadow:0 16px 38px rgba(17,43,66,.18);border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;}
   .quick-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;}
-  .quick-btns button{border:1px solid var(--border-strong);background:#fff;color:var(--navy-900);border-radius:9px;padding:7px 4px;font-size:11px;font-weight:700;cursor:pointer;}
+  .quick-btns button{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 4px;font-size:14.0px;font-weight:700;cursor:pointer;}
 
   .toasts{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:430px;z-index:100;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
-  .toast{padding:10px 13px;border-radius:var(--r-md);color:#fff;font-size:12.5px;font-weight:700;background:var(--navy-950);box-shadow:0 8px 20px rgba(0,0,0,.2);}
+  .toast{padding:10px 13px;border-radius:var(--r-md);color:#fff;font-size:15.7px;font-weight:700;background:var(--navy-950);box-shadow:0 8px 20px rgba(0,0,0,.2);}
   .toast.ok{background:var(--green-700);}.toast.warn{background:var(--amber-600);}.toast.err{background:var(--red-700);}
   .modal{position:fixed;inset:0;background:rgba(10,27,43,.82);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}
-  .modal-box{width:100%;max-width:420px;background:#fff;border-radius:var(--r-xl);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3);}
-  .cert-modal-box{width:100%;max-width:680px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:var(--r-xl);padding:16px;box-shadow:0 20px 44px rgba(0,0,0,.35);direction:ltr;text-align:left;}
-  .cert-sheet{border:2px solid #112b42;border-radius:14px;padding:22px;background:#fff;color:#0f2030;}
+  .modal-box{width:100%;max-width:420px;background:var(--surface);border-radius:var(--r-xl);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.3);}
+  .cert-modal-box{width:100%;max-width:680px;max-height:92vh;overflow-y:auto;background:var(--surface);border-radius:var(--r-xl);padding:16px;box-shadow:0 20px 44px rgba(0,0,0,.35);direction:ltr;text-align:left;}
+  .cert-sheet{border:2px solid #112b42;border-radius:14px;padding:22px;background:var(--surface);color:#0f2030;}
   .cert-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #112b42;padding-bottom:12px;margin-bottom:14px;}
   .cert-brand-qr{display:flex;align-items:center;gap:10px;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 8px;background:#f8fafc;flex-shrink:0;}
   .cert-brand-qr img.bv-cert-logo{width:54px;height:54px;object-fit:contain;display:block;}
   .cert-brand-qr img.bv-cert-qr{width:54px;height:54px;object-fit:contain;display:block;}
-  .cert-tbl{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13px;}
+  .cert-tbl{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:14.6px;}
   .cert-tbl th,.cert-tbl td{border:1px solid #cbd5e1;padding:8px 10px;}
   .cert-tbl th{background:#f1f5f9;width:42%;color:#112b42;text-align:left;}
-  .cert-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;margin:8px 0 12px;}
+  .cert-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13.4px;margin:8px 0 12px;}
   .cert-checks label{display:flex;align-items:center;gap:6px;cursor:pointer;}
-  .cert-note{font-size:11px;line-height:1.55;color:#475569;border-top:1px solid #cbd5e1;padding-top:10px;margin-top:14px;}
+  .cert-note{font-size:12.3px;line-height:1.55;color:#475569;border-top:1px solid #cbd5e1;padding-top:10px;margin-top:14px;}
   .cert-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;direction:rtl;}
-  .wa-preview{width:100%;min-height:190px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);padding:11px;background:var(--surface-muted);font-size:13.5px;font-weight:700;color:var(--text-primary);line-height:1.65;resize:vertical;direction:ltr;text-align:left;}
-  .log-item{border:1px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--surface-muted);margin-bottom:8px;font-size:12px;}
+  .wa-preview{width:100%;min-height:190px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);padding:11px;background:var(--surface-muted);font-size:17.4px;font-weight:700;color:var(--text-primary);line-height:1.65;resize:vertical;direction:ltr;text-align:left;}
+  .log-item{border:1px solid var(--border);border-radius:var(--r-md);padding:10px;background:var(--surface-muted);margin-bottom:8px;font-size:15.1px;}
   .reset-box{margin-top:14px;border:1.5px solid #fecaca;background:var(--red-50);border-radius:var(--r-md);padding:12px;}
 
-  .cs{direction:ltr;text-align:left;background:#fff;color:#0f2030;border:1px solid #d8e1ea;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;font-family:Arial,Tahoma,sans-serif;}
+  .cs{direction:ltr;text-align:left;background:var(--surface);color:#0f2030;border:1px solid #d8e1ea;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;font-family:Arial,Tahoma,sans-serif;}
   .cs.pdf{width:794px;height:1120px;border:none;border-radius:0;border-top:14px solid #112b42;padding:42px 46px 34px;gap:22px;}
   .cs-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid #112b42;padding-bottom:14px;}
   .cs-brand{display:flex;align-items:center;gap:12px;min-width:0;}
   .cs-logo{width:64px;height:64px;object-fit:contain;flex-shrink:0;}
   .cs-qr{width:72px;height:72px;flex-shrink:0;}
-  .cs h2{margin:0;font-size:19px;color:#112b42;}
-  .cs-head p{margin:4px 0 0;font-size:12px;color:#697d90;font-weight:700;}
-  .cs h3{margin:0 0 -6px;font-size:13px;color:#fff;background:#112b42;padding:7px 12px;border-radius:6px;}
+  .cs h2{margin:0;font-size:21.3px;color:#112b42;}
+  .cs-head p{margin:4px 0 0;font-size:13.4px;color:#697d90;font-weight:700;}
+  .cs h3{margin:0 0 -6px;font-size:14.6px;color:#fff;background:#112b42;padding:7px 12px;border-radius:6px;}
   .cs-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d8e1ea;border-left:1px solid #d8e1ea;}
   .cs-cell{border-right:1px solid #d8e1ea;border-bottom:1px solid #d8e1ea;padding:9px 12px;min-width:0;overflow-wrap:anywhere;}
-  .cs-cell span,.cs-signs span{display:block;font-size:11px;color:#697d90;margin-bottom:3px;}
-  .cs-cell b{display:block;font-size:14.5px;text-align:left;}
+  .cs-cell span,.cs-signs span{display:block;font-size:12.3px;color:#697d90;margin-bottom:3px;}
+  .cs-cell b{display:block;font-size:16.2px;text-align:left;}
   .cs-weights{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px;}
   .cs-w{border:1px solid #d8e1ea;border-radius:8px;padding:12px 6px;text-align:center;background:#f7f9fc;}
-  .cs-w span{display:block;font-size:11px;color:#697d90;margin-bottom:5px;}
-  .cs-w b{font-size:19px;}
-  .cs-w i{font-style:normal;font-size:11px;margin-left:3px;color:#697d90;}
+  .cs-w span{display:block;font-size:12.3px;color:#697d90;margin-bottom:5px;}
+  .cs-w b{font-size:21.3px;}
+  .cs-w i{font-style:normal;font-size:12.3px;margin-left:3px;color:#697d90;}
   .cs-w.net{background:#ecfdf5;border:2px solid #059669;}
-  .cs-w.net b{color:#047857;font-size:23px;}
-  .cs-checks{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;font-size:12.5px;}
+  .cs-w.net b{color:#047857;font-size:25.8px;}
+  .cs-checks{display:grid;grid-template-columns:1fr 1fr;gap:9px 14px;font-size:14.0px;}
   .cs-checks div{display:flex;align-items:center;gap:8px;}
-  .cs-checks em{width:18px;height:18px;border:1.5px solid #b8c7d6;border-radius:4px;font-style:normal;font-size:13px;line-height:15px;text-align:center;flex-shrink:0;}
+  .cs-checks em{width:18px;height:18px;border:1.5px solid #b8c7d6;border-radius:4px;font-style:normal;font-size:14.6px;line-height:15px;text-align:center;flex-shrink:0;}
   .cs-checks .ok em{background:#059669;border-color:#059669;color:#fff;}
-  .cs-opinion{border:1.5px solid #112b42;border-radius:8px;padding:11px 14px;font-size:14px;font-weight:700;}
-  .cs-opinion span{display:block;font-size:11px;color:#697d90;margin-bottom:4px;}
+  .cs-opinion{border:1.5px solid #112b42;border-radius:8px;padding:11px 14px;font-size:15.7px;font-weight:700;}
+  .cs-opinion span{display:block;font-size:12.3px;color:#697d90;margin-bottom:4px;}
   .cs-bottom{margin-top:auto;}
   .cs-signs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-bottom:18px;}
-  .cs-signs b{display:block;font-size:14px;border-bottom:1px solid #112b42;padding-bottom:22px;text-align:left;}
-  .cs-bottom p{margin:0;border-top:1px solid #d8e1ea;padding-top:9px;font-size:10.5px;line-height:1.5;color:#697d90;}
+  .cs-signs b{display:block;font-size:15.7px;border-bottom:1px solid #112b42;padding-bottom:22px;text-align:left;}
+  .cs-bottom p{margin:0;border-top:1px solid #d8e1ea;padding-top:9px;font-size:11.8px;line-height:1.5;color:#697d90;}
+
+  /* ---- الوضع الليلي ---- */
+  body.dark{--surface:#14212f;--surface-muted:#1a2a3a;--canvas:#0b1520;--border:#2a3d50;--border-strong:#3b5268;--text-primary:#e8eff6;--text-secondary:#b9c8d6;--text-muted:#8fa3b6;--ink:#dbe9f6;--navy-50:#1b2c3e;--navy-100:#26394d;--amber-50:#33270f;--amber-100:#43320f;--amber-600:#f5b041;--green-50:#10301f;--green-100:#123a27;--green-700:#4ade80;--red-50:#331a1d;--red-100:#45202a;--red-700:#fca5a5;--teal-700:#5eead4;background:#060c13;color-scheme:dark;}
+  body.dark nav{background:rgba(20,33,47,.97);}
+  body.dark .sheet-pill.active,body.dark .pill.active,body.dark .seg button.act-e{background:#2f6090;border-color:#2f6090;color:#fff;}
+  body.dark .entry.pending{background:#261f10;}
+  body.dark .banner.pending{color:#fcd34d;}
+  body.dark .banner.sim{background:#172338;color:#bfdbfe;border-color:#2b4468;}
+  body.dark .mini-btn.cert{background:#10302d;border-color:#1d5a52;}
+  .cs,.cert-modal-box{--surface:#fff;--surface-muted:#f7f9fc;--border:#d8e1ea;--border-strong:#b8c7d6;--text-primary:#0f2030;--text-secondary:#43576b;--text-muted:#697d90;--ink:#112b42;--navy-50:#f2f6fa;color-scheme:light;}
+  .cert-modal-box{color:#0f2030;}
+  .upd{margin-top:7px;text-align:center;font-size:14.0px;font-weight:700;color:rgba(255,255,255,.75);}
+  /* ---- شاشات صغيرة ---- */
+  .hdr-top{flex-wrap:wrap;}
+  .hv-val{overflow-wrap:anywhere;}
+  .grid2>*,.ew-grid>*,.kpi-grid>*,.mat-btns>*{min-width:0;}
+  @media (max-width:390px){
+    .hdr{padding:9px 9px 10px;}
+    .hdr-actions{width:100%;justify-content:flex-end;}
+    main{padding-left:8px;padding-right:8px;}
+    .card{padding:11px;}
+    .grid2,.photo-row{grid-template-columns:1fr;}
+    .auto-strip{grid-template-columns:1fr 1fr;}
+    .kpi-grid{grid-template-columns:1fr;}
+    .hv-bar{gap:5px;padding:8px;}
+    .vessel-card{margin-left:8px;margin-right:8px;}
+  }
+  @media (max-height:700px){ .hdr{position:static;} }
+  .wait{position:fixed;inset:0;z-index:120;background:rgba(10,27,43,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-size:21.3px;font-weight:800;text-align:center;padding:20px;}
+  .wait i{width:44px;height:44px;border-radius:50%;border:5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
 
   @page {
     size: A4 portrait;
@@ -277,19 +308,43 @@ o.call(this)};})();
     }
     .cert-tbl {
       margin: 14px 0 18px !important;
-      font-size: 14px !important;
+      font-size:15.7px !important;
     }
     .cert-tbl th,
     .cert-tbl td {
       padding: 11px 12px !important;
-      font-size: 14px !important;
+      font-size:15.7px !important;
     }
     .cert-note {
       margin-top: auto !important;
       padding-top: 14px !important;
-      font-size: 12px !important;
+      font-size:13.4px !important;
     }
   }
+
+  /* ---- إضافات الميناء ---- */
+  .grid2.weights{grid-template-columns:1fr 1fr;}
+  .save-bar{margin-top:12px;}
+  .save-bar .btn-main{min-height:58px;font-size:20.2px;}
+  .hdr-prog{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:14.0px;font-weight:800;color:#fff;}
+  .hdr-prog .t{flex:1;height:9px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;}
+  .hdr-prog i{display:block;height:100%;background:#2dd4bf;border-radius:99px;}
+  .entry.dup{border:2px solid #dc2626;background:#fef2f2;}
+  body.dark .entry.dup{background:#2b1618;}
+  .pop{position:fixed;inset:0;z-index:110;background:rgba(10,27,43,.65);display:flex;align-items:center;justify-content:center;padding:24px;}
+  .pop>div{background:var(--surface);color:var(--text-primary);border-radius:var(--r-xl);padding:24px;text-align:center;width:100%;max-width:340px;font-size:20.2px;font-weight:800;line-height:1.9;}
+
+  .mats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 12px 0;}
+  .mats button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;text-align:right;padding:10px 11px;border-radius:var(--r-md);border:2px solid var(--border);border-right:9px solid var(--mc);background:var(--surface);color:var(--text-primary);font-family:inherit;cursor:pointer;}
+  .mats .n{font-size:20px;font-weight:900;} .mats .p{font-size:18px;font-weight:900;color:var(--mc);}
+  .mats .v{grid-column:1/-1;font-size:13px;color:var(--text-muted);font-weight:700;}
+  .mats .t{grid-column:1/-1;height:8px;border-radius:99px;background:var(--surface-muted);overflow:hidden;}
+  .mats .t i{display:block;height:100%;background:var(--mc);}
+  .mats button.sel{background:var(--mc);border-color:var(--mc);color:#fff;}
+  .mats button.sel .p,.mats button.sel .v{color:#fff;}
+  .mats button.sel .t{background:rgba(255,255,255,.3);} .mats button.sel .t i{background:#fff;}
+  .entry{border-right:8px solid var(--mc,var(--border));}
+  .hdr-prog{font-size:15px;} .hdr-prog .t{height:12px;} .hdr-prog i{background:var(--mc,#2dd4bf);filter:brightness(1.35);}
 </style>
 </head>
 <body>
@@ -297,6 +352,16 @@ o.call(this)};})();
 <div class="toasts" id="toasts"></div>
 
 <script>
+const THEME_KEY = 'bv_port_theme';
+let dark = false;
+try { dark = localStorage.getItem(THEME_KEY) === 'dark'; } catch {}
+document.body.classList.toggle('dark', dark);
+function toggleTheme() {
+  dark = !dark;
+  document.body.classList.toggle('dark', dark);
+  try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch {}
+  render();
+}
 const STORAGE_KEY = 'aqaba_port_pwa_state_v5';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxsHjCgWUqpOClMByyWGLEFdWB4Gl7JuUUxp7WOCZe7No5KWDbEsFnfimGIbeNJg2AgEQ/exec';
 const API_TOKEN = 'BV_AQABA_2026';
@@ -313,6 +378,7 @@ const sampleCard = (card, truck, wb, wa) => {
     `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="330" viewBox="0 0 560 330"><rect width="560" height="330" fill="#f8fafc"/><rect x="20" y="20" width="520" height="290" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><rect x="20" y="20" width="520" height="54" rx="14" fill="#112b42"/><text x="520" y="54" text-anchor="end" font-family="Arial" font-size="20" font-weight="bold" fill="#fff">Bureau Veritas — بطاقة قبان</text><text x="44" y="54" font-family="monospace" font-size="18" font-weight="bold" fill="#fbbf24">#${card}</text><text x="515" y="118" text-anchor="end" font-family="Arial" font-size="17" fill="#475569">رقم الشاحنة: ${truck}</text><text x="515" y="176" text-anchor="end" font-family="Arial" font-size="19" fill="#334155">الوزن قبل: ${wb.toLocaleString('en-US')} كغم</text><text x="515" y="216" text-anchor="end" font-family="Arial" font-size="19" fill="#334155">الوزن بعد: ${wa.toLocaleString('en-US')} كغم</text><rect x="44" y="242" width="472" height="48" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2"/><text x="500" y="274" text-anchor="end" font-family="Arial" font-size="21" font-weight="bold" fill="#047857">الصافي: ${net.toLocaleString('en-US')} كغم</text></svg>`
   );
 };
+const round3 = n => Math.round((n + Number.EPSILON) * 1000) / 1000;
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const fmtT = n => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtN = n => Number(n || 0).toLocaleString('en-US');
@@ -674,7 +740,7 @@ function renderCertModal() {
     <div class="modal cert-print-host" onclick="state.certModal=null;render()">
       <div class="cert-modal-box" onclick="event.stopPropagation()">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;direction:rtl">
-          <strong style="color:var(--navy-900)">شهادة فحص ووزن السيارة</strong>
+          <strong style="color:var(--ink)">شهادة فحص ووزن السيارة</strong>
           <button type="button" class="mini-btn" onclick="state.certModal=null;render()">✕ إغلاق</button>
         </div>
         <div style="direction:rtl;background:var(--surface-muted);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px">
@@ -895,6 +961,7 @@ async function runSync(silent = false, only = '') {
     } while (syncAgain && !state.offlineSim);
     ok = true;
     state.lastSyncAt = nowStamp();
+    state.lastSyncMs = Date.now();
     if (!silent) toast('تمت المزامنة مع Google Sheet', 'ok');
   } catch (err) {
     toast('تعذرت المزامنة: ' + err.message, 'warn');
@@ -952,7 +1019,9 @@ function renderEntry() {
   const valid = both && wb > 0 && wa > wb;
   const bad = both && !valid;
   const net = valid ? wa - wb : 0;
+  const mine = myToday();
   return `
+  <div class="card" style="padding:10px 14px;display:flex;justify-content:space-between;font-weight:800"><span>نقلاتي اليوم: <bdi>${mine.n}</bdi></span><span><bdi class="ltr">${fmtT(mine.t)}</bdi> طن</span></div>
   <form class="card" onsubmit="submitEntry(event)">
     <div class="card-hd">
       <h2 class="card-title">نقلة جديدة — ${s.label}</h2>
@@ -963,7 +1032,7 @@ function renderEntry() {
       <div class="auto-box"><span class="auto-lbl">الوقت الآن</span><span class="auto-val ltr" id="live-clk">${clockNow()}</span></div>
       <div class="auto-box"><span class="auto-lbl">الشفت (${sc === 1 ? 'صباحي' : 'مسائي'})</span><span class="auto-val ${sc === 1 ? 's1' : 's2'}">كود ${sc} (${sc === 1 ? 'A' : 'B'})</span></div>
     </div>
-    <div class="grid2">
+    <div class="grid2 weights">
       <div class="field"><label class="lbl">رقم السيارة *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 198282" value="${state.draftTruck}" oninput="state.draftTruck=this.value" onchange="warnDup('truck',this.value)"></div>
       <div class="field"><label class="lbl">رقم كرت القبان *</label><input class="inp num" inputmode="numeric" placeholder="مثال: 706504" value="${state.draftCard}" oninput="state.draftCard=this.value" onchange="warnDup('card',this.value)"></div>
       <div class="field full"><label class="lbl">اسم السائق *</label><input class="inp" placeholder="أدخل اسم السائق" value="${state.draftDriver}" oninput="state.draftDriver=this.value"></div>
@@ -987,7 +1056,7 @@ function renderEntry() {
       </div>
     </div>
     ${state.formErr ? `<div class="err-box">${state.formErr}</div>` : ''}
-    <div style="margin-top:12px"><button type="submit" class="btn-main ${state.offlineSim?'amber':''}">${state.offlineSim?'حفظ في طابور بدون نت':'حفظ وإرسال النقلة'}</button></div>
+    <div class="save-bar"><button type="submit" class="btn-main ${state.offlineSim?'amber':''}">${state.offlineSim?'حفظ في طابور بدون نت':'حفظ وإرسال النقلة'}</button></div>
   </form>`;
 }
 
@@ -1009,6 +1078,9 @@ function renderList() {
   const q = state.search.trim().toLowerCase();
   const delAllowed = canDelete();
   const filtered = [...st.list].reverse().filter(e => {
+    if (logMark === 'un' && !(e.img && !checkOf(e))) return false;
+    if (logMark === 'bad' && (checkOf(e) || {}).s !== 'bad') return false;
+    if (logMark === 'dup' && !isDupCard(e)) return false;
     if (state.filter === 's1' && e.shift !== 1) return false;
     if (state.filter === 's2' && e.shift !== 2) return false;
     if (state.filter === 'et' && e.fleet !== 'ettehad') return false;
@@ -1024,9 +1096,10 @@ function renderList() {
     <div class="pills">
       ${[['all',`الكل (${st.count})`],...(pCnt?[['pend',`بالانتظار (${pCnt})`]]:[]),['s1','شفت 1'],['s2','شفت 2'],['et','اتحاد'],['pr','خاص']].map(([k,l])=>`<button type="button" class="pill ${state.filter===k?'active':''}" onclick="state.filter='${k}';render()">${l}</button>`).join('')}
     </div>
+    <div class="pills">${[['','كل الحالات'],['un','غير مدققة'],['bad','فيها غلط'],['dup','كرت مكرر']].map(([k,l]) => `<button type="button" class="pill ${logMark===k?'active':''}" onclick="logMark='${k}';logLimit=60;render()">${l}</button>`).join('')}</div>
     ${filtered.length === 0 ? `<div class="card" style="text-align:center;color:var(--text-muted);font-weight:700;padding:28px">لا توجد نقلات مطابقة في مادة ${state.activeSheet}</div>` :
     filtered.slice(0, logLimit).map(e => `
-      <div class="entry ${e.status==='pending'?'pending':''}" style="${isDupCard(e)?'border:2px solid #dc2626;background:#fef2f2':''}">
+      <div class="entry ${e.status==='pending'?'pending':''} ${isDupCard(e)?'dup':''}" style="--mc:${matColor(state.activeSheet)}">
         <div class="entry-hd">
           <div style="display:flex;align-items:center;gap:8px">
             <div class="id-box ltr">#${e.id}</div>
@@ -1074,7 +1147,7 @@ function renderSummary() {
       <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
       <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800">
         <span style="color:var(--teal-700)"><bdi class="ltr">${pct}%</bdi> مكتمل</span>
-        <span style="color:var(--navy-900)">عدد السيارات: <bdi class="ltr">${st.count}</bdi></span>
+        <span style="color:var(--ink)">عدد السيارات: <bdi class="ltr">${st.count}</bdi></span>
       </div>
     </div>
     <div class="kpi-grid">
@@ -1091,40 +1164,55 @@ function renderSummary() {
 }
 
 function renderMyAttendance() {
-  const empName = (state.user && state.user.name) ? state.user.name.trim() : '';
-  const byDate = {};
-  Object.values(state.entries).flat().forEach(e => {
-    if (String(e.emp || '').trim() !== empName) return;
-    const dayKey = String(e.date || '').split(' ')[0] || 'اليوم';
-    if (!byDate[dayKey]) byDate[dayKey] = { date: dayKey, trips: 0, netKg: 0 };
-    byDate[dayKey].trips += 1;
-    byDate[dayKey].netKg += Number(e.net) || 0;
-  });
-  const rows = Object.values(byDate).map(d => ({
-    date: d.date,
-    trips: d.trips,
-    netTons: round2(d.netKg / 1000),
-    hours: d.trips > 0 ? 12 : 0
-  }));
-  const totalDays = rows.length;
-  const totalTrips = rows.reduce((a, b) => a + b.trips, 0);
-  const totalTons = round2(rows.reduce((a, b) => a + b.netTons, 0));
-  const totalHours = rows.reduce((a, b) => a + b.hours, 0);
-
-  return `
-    <div class="card">
-      <div class="card-hd">
-        <h3 class="card-title">دوامي وإنتاجيتي</h3>
-        <span class="badge b-teal">تقديري محلي</span>
-      </div>
-      <div class="kpi-grid">
-        <div class="kpi"><span class="kpi-lbl">أيام العمل</span><span class="kpi-val ltr">${totalDays}</span></div>
-        <div class="kpi"><span class="kpi-lbl">ساعات تقديرية (12س)</span><span class="kpi-val ltr">${totalHours}</span></div>
-        <div class="kpi"><span class="kpi-lbl">إجمالي النقلات</span><span class="kpi-val ltr">${totalTrips}</span></div>
-        <div class="kpi"><span class="kpi-lbl">إجمالي الوزن</span><span class="kpi-val ltr">${fmtT(totalTons)} <small style="font-size:11px">طن</small></span></div>
-      </div>
-      <div style="margin-top:8px;font-size:11px;color:var(--text-muted)">ملاحظة: الساعات تقديرية مبنية على نشاط الإدخال (وردية 12 ساعة) وليست بصمة حضور رسمية.</div>
+  const isAdmin = state.user.role === 'admin';
+  const all = state.duty || [];
+  const sum = list => list.reduce((a, d) => ({ days: a.days + 1, hours: a.hours + d.hours, trips: a.trips + d.trips, tons: round3(a.tons + d.tons) }), { days: 0, hours: 0, trips: 0, tons: 0 });
+  const kpis = t => `<div class="kpi-grid">
+      <div class="kpi"><span class="kpi-lbl">أيام الدوام</span><span class="kpi-val ltr">${t.days}</span></div>
+      <div class="kpi"><span class="kpi-lbl">الساعات</span><span class="kpi-val ltr">${t.hours}</span></div>
+      <div class="kpi"><span class="kpi-lbl">النقلات</span><span class="kpi-val ltr">${t.trips}</span></div>
+      <div class="kpi"><span class="kpi-lbl">الأطنان</span><span class="kpi-val ltr">${fmtT(t.tons)}</span></div>
     </div>`;
+  const days = list => list.map(d => `
+    <div class="log-item">
+      <div style="display:flex;justify-content:space-between;font-weight:800"><bdi class="ltr">${d.date}</bdi><span><bdi>${d.hours}</bdi> ساعة</span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700"><span><bdi>${d.trips}</bdi> نقلة</span><span><bdi class="ltr">${fmtT(d.tons)}</bdi> طن</span></div>
+      <div style="color:var(--text-muted);font-weight:700">أول نقلة <bdi class="ltr">${d.first}</bdi> • آخر نقلة <bdi class="ltr">${d.last}</bdi></div>
+    </div>`).join('');
+  let body;
+  if (!state.duty) body = '<div style="color:var(--text-muted);font-weight:700">جاري التحميل... (يحتاج إنترنت)</div>';
+  else if (!all.length) body = '<div style="color:var(--text-muted);font-weight:700">لا يوجد دوام مسجل بعد</div>';
+  else if (!isAdmin) body = kpis(sum(all)) + '<div style="margin-top:10px">' + days(all) + '</div>';
+  else {
+    const names = [...new Set(all.map(d => d.emp))];
+    body = names.map((n, i) => {
+      const own = all.filter(d => d.emp === n), t = sum(own), open = state.dutyOpen === n;
+      return `<button type="button" class="btn-out" style="margin-bottom:8px;padding:9px 11px;text-align:right" onclick="toggleDuty(${i})">
+          <div style="display:flex;justify-content:space-between;font-weight:800"><span>${n}</span><span>${open ? '▲' : '▼'}</span></div>
+          <div style="color:var(--text-muted);font-size:13px"><bdi>${t.days}</bdi> يوم • <bdi>${t.hours}</bdi> ساعة • <bdi>${t.trips}</bdi> نقلة • <bdi class="ltr">${fmtT(t.tons)}</bdi> طن</div>
+        </button>${open ? days(own) : ''}`;
+    }).join('');
+  }
+  return `<div class="card"><div class="card-hd"><h3 class="card-title">${isAdmin ? 'دوام وإنتاجية الموظفين' : 'دوامي وإنتاجيتي'}</h3></div>${body}</div>`;
+}
+function toggleDuty(i) {
+  const n = [...new Set((state.duty || []).map(d => d.emp))][i];
+  state.dutyOpen = state.dutyOpen === n ? '' : n;
+  render();
+}
+// الدوام ينطلب فقط عند فتح الإعدادات أو كبس ↻ وأنت فيها
+// الدوام ينطلب فقط عند فتح الإعدادات أو كبس ↻ وأنت فيها
+async function loadDuty() {
+  if (!state.user) return;
+  const who = state.user.session;
+  try {
+    const r = await userCall('user_duty');
+    if (r.auth === false) { authLost(); return; }
+    if (!r.ok || !state.user || state.user.session !== who) return;
+    state.duty = r.duties.map(d => ({ emp: clean(d.emp), date: clean(d.date), first: clean(d.first), last: clean(d.last), trips: Number(d.trips) || 0, tons: Number(d.tons) || 0, hours: Number(d.hours) || 0 }));
+    saveState();
+    if (!uiBusy()) render();
+  } catch {}
 }
 
 function renderAdminPanel() {
@@ -1167,7 +1255,7 @@ function renderAdminPanel() {
         </div>
 
         <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
-          <div style="font-size:12px;font-weight:800;color:var(--navy-900);margin-bottom:6px">نظرة سريعة على المواد الأربع</div>
+          <div style="font-size:12px;font-weight:800;color:var(--ink);margin-bottom:6px">نظرة سريعة على المواد الأربع</div>
           ${state.sheets.map(x => `<div class="row"><div><strong>${x.label}</strong> • <span class="ltr">${x.vessel}</span></div><span class="badge b-navy"><bdi class="ltr">${fmtT(x.bl)}</bdi> طن • ${x.status}</span></div>`).join('')}
         </div>
       ` : state.adminTab==='users' ? `
@@ -1330,7 +1418,7 @@ function openReview(uid) {
   review = { sheet: state.activeSheet, ids: list.map(e => e.uid), i: Math.max(0, list.findIndex(e => e.uid === uid)) };
   const box = document.createElement('div');
   box.id = 'review';
-  box.style.cssText = 'position:fixed;inset:0;z-index:40;background:#fff;display:flex;flex-direction:column;direction:rtl';
+  box.style.cssText = 'position:fixed;inset:0;z-index:40;background:var(--surface);color:var(--text-primary);display:flex;flex-direction:column;direction:rtl';
   document.body.appendChild(box);
   history.pushState({ review: 1 }, '');
   showReview();
@@ -1357,7 +1445,7 @@ function showReview() {
   const box = document.getElementById('review');
   const can = state.user.role !== 'viewer';
   const row = (l, v) => `<div style="display:flex;justify-content:space-between;font-size:17px;font-weight:800;padding:2px 0"><span style="color:#64748b">${l}</span><bdi>${v}</bdi></div>`;
-  const b = 'border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;flex:1;';
+  const b = 'border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:800;font-family:inherit;flex:1;background:var(--surface-muted);color:var(--text-primary);';
   box.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-weight:800">
       <span>${review.i + 1} من ${review.ids.length} • نقلة #${e.id}</span>
@@ -1435,7 +1523,7 @@ function openEdit(uid) {
   closeEdit();
   const box = document.createElement('div');
   box.id = 'edit';
-  box.style.cssText = 'position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;padding:16px;direction:rtl';
+  box.style.cssText = 'position:fixed;inset:0;z-index:50;background:var(--surface);color:var(--text-primary);overflow:auto;padding:16px;direction:rtl';
   const field = (k, label, num) => `<div class="field"><label class="lbl">${label}</label><input class="inp ${num ? 'num' : ''}" id="ed-${k}" ${num ? 'inputmode="numeric"' : ''}></div>`;
   box.innerHTML = `<h2 class="card-title">تعديل نقلة #${e.id}</h2>
     ${field('truck', 'رقم السيارة', 1)}${field('card', 'رقم الكرت', 1)}${field('driver', 'اسم السائق')}${field('wb', 'الوزن قبل (كغم)', 1)}${field('wa', 'الوزن بعد (كغم)', 1)}
@@ -1458,7 +1546,9 @@ function openEdit(uid) {
       closeEdit();
       toast('تم التعديل', 'ok');
       Object.assign(e, n, { net: n.wa - n.wb });
+      showWait('انتظر قليلاً... جاري حفظ التعديل والمزامنة');
       await runSync(true);
+      hideWait();
       if (review) {
         const now = sheetList().find(x => checkKey(x) === checkKey(n));
         if (now) review.ids[review.i] = now.uid;
@@ -1466,6 +1556,52 @@ function openEdit(uid) {
       } else render();
     } catch { toast('ما انحفظ التعديل، تأكد من الإنترنت', 'warn'); get('save').disabled = false; }
   };
+}
+
+let logMark = '';
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+function popup(html, ms) {
+  document.querySelectorAll('.pop').forEach(x => x.remove());
+  const w = document.createElement('div');
+  w.className = 'pop'; w.innerHTML = `<div>${html}</div>`;
+  w.onclick = () => w.remove();
+  document.body.appendChild(w);
+  setTimeout(() => w.remove(), ms);
+}
+function greet() {
+  if (state.user) popup(`${new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير'}<br>${esc(state.user.name)} 👋`, 2500);
+}
+function myToday() {
+  const today = localStamp().slice(0, 10);
+  const day = d => String(d || '').slice(0, 10);
+  const alt = new Date().toLocaleDateString('en-GB');
+  const list = Object.values(state.entries).flat().filter(e => e.emp === state.user.name && (day(e.date) === today || day(e.date) === alt));
+  return { n: list.length, t: list.reduce((a, e) => a + (Number(e.net) || 0), 0) / 1000 };
+}
+// ---------- المزامنة اليدوية ----------
+function showWait(msg) {
+  hideWait();
+  const w = document.createElement('div');
+  w.id = 'wait'; w.className = 'wait';
+  w.innerHTML = `<i></i><div>${msg}</div>`;
+  document.body.appendChild(w);
+}
+function hideWait() { const w = document.getElementById('wait'); if (w) w.remove(); }
+let manualBusy = false;
+async function manualSync() {
+  if (manualBusy) return;
+  manualBusy = true;
+  if (document.activeElement) document.activeElement.blur();
+  showWait('جاري المزامنة... انتظر قليلاً');
+  try {
+    await runSync(false);
+    while (syncBusy) await new Promise(r => setTimeout(r, 300));
+    if (state.tab === 'settings') await loadDuty();
+  } finally {
+    hideWait();
+    manualBusy = false;
+    if (!uiBusy()) render();
+  }
 }
 
 let logLimit = 60;
@@ -1478,6 +1614,9 @@ function showMore() {
   pos.forEach(([c, t]) => { const el = c && document.getElementsByClassName(c)[0]; if (el) el.scrollTop = t; });
   window.scrollTo(0, y);
 }
+const MAT_COLORS = { 'صويا': '#15803d', 'ذرة': '#ca8a04', 'قمح': '#c2410c', 'سكر': '#7c3aed' };
+const matColor = k => MAT_COLORS[k] || '#64748b';
+const pctOfSheet = (bl, cur) => bl > 0 ? Math.min(100, round2(cur / bl * 100)) : 0;
 function render() {
   const root = document.getElementById('app');
   if (!state.user) { root.innerHTML = renderLogin(); return; }
@@ -1500,10 +1639,11 @@ function render() {
         </div>
         <div class="hdr-actions">
           <button type="button" class="chip wa" onclick="openWhatsAppModal('${s.key}')">واتساب</button>
-          <button type="button" class="chip ${state.syncing?'sync':state.offlineSim?'off':'on'}" onclick="state.tab='settings';render()">
+          <button type="button" class="chip ${state.syncing?'sync':state.offlineSim?'off':'on'}" onclick="state.tab='settings';render();loadDuty()">
             <span class="dot"></span>${state.syncing?'مزامنة...':state.offlineSim?'بدون نت':'متصل'}${pCnt?` (${pCnt})`:''}
           </button>
-          <button type="button" class="icon-btn" title="مزامنة" onclick="runSync(false)">↻</button>
+          <button type="button" class="icon-btn" title="الوضع الليلي" onclick="toggleTheme()">${dark ? '☀️' : '🌙'}</button>
+          <button type="button" class="icon-btn" title="مزامنة" onclick="manualSync()">↻</button>
         </div>
       </div>
       <div class="hv-bar">
@@ -1511,15 +1651,19 @@ function render() {
         <div><span class="hv-lbl">المحمّل حالياً (طن)</span><span class="hv-val teal ltr">${fmtT(st.cur)}</span></div>
         <div><span class="hv-lbl">المتبقي (طن)</span><span class="hv-val ltr ${st.rem>0?'amber':'teal'}">${fmtT(st.rem)}</span></div>
       </div>
+      <div class="hdr-prog" style="--mc:${matColor(s.key)}"><span>نسبة التحميل</span><div class="t"><i style="width:${s.bl>0 ? Math.min(100, st.cur/s.bl*100) : 0}%"></i></div><bdi class="ltr">${s.bl>0 ? Math.min(100, round2(st.cur/s.bl*100)) : 0}%</bdi></div>
+      <div class="upd">${state.lastSyncMs ? `آخر تحديث: <bdi class="ltr">${new Date(state.lastSyncMs).toTimeString().slice(0, 5)}</bdi> • ` : ''}اكبس ↻ للتحديث</div>
     </header>
 
     ${state.lockMsg ? `<div class="banner lock"><span>🔒 ${state.lockMsg}</span></div>` : ''}
-    ${!state.lockMsg && pCnt ? `<div class="banner pending"><span>${pCnt} نقلة محفوظة بالطابور</span><button type="button" ${state.offlineSim?'disabled':''} onclick="runSync()">مزامنة الآن</button></div>` : ''}
+    ${!state.lockMsg && pCnt ? `<div class="banner pending"><span>${pCnt} نقلة محفوظة بالطابور</span><button type="button" ${state.offlineSim?'disabled':''} onclick="manualSync()">مزامنة الآن</button></div>` : ''}
     ${state.offlineSim ? `<div class="banner sim"><span>وضع اختبار انقطاع النت مفعّل</span><button type="button" style="background:var(--navy-900)" onclick="state.offlineSim=false;render();runSync()">إرجاع النت</button></div>` : ''}
 
-    ${state.tab !== 'settings' ? `<div class="sheets-wrap">${visSheets.map(x => {
-      const xs = sheetStats(x.key);
-      return `<button type="button" class="sheet-pill ${x.key===s.key?'active':''}" onclick="state.activeSheet='${x.key}';state.formErr='';render();runSync(true,'${x.key}')"><span class="sheet-pill-name">${x.label}</span><span class="sheet-pill-vessel">${x.vessel}</span><span class="sheet-pill-sub"><bdi>${xs.count}</bdi> نقلة • <bdi class="ltr">${fmtT(xs.cur)}</bdi> طن</span></button>`;
+    ${state.tab !== 'settings' ? `<div class="mats">${visSheets.map(x => {
+      const xs = sheetStats(x.key), pc = pctOfSheet(x.bl, xs.cur), on = x.key===s.key;
+      return `<button type="button" style="--mc:${matColor(x.key)}" class="${on?'sel':''}" onclick="state.activeSheet='${x.key}';state.formErr='';render();runSync(true,'${x.key}')">
+        <span class="n">${on?'✓ ':''}${x.label}</span><bdi class="v">${x.vessel}</bdi>
+        <bdi class="p ltr">${pc}%</bdi><span class="t"><i style="width:${pc}%"></i></span></button>`;
     }).join('')}</div>` : ''}
 
     <main>
@@ -1530,7 +1674,7 @@ function render() {
       <button type="button" class="${state.tab==='entry'?'active':''}" onclick="state.tab='entry';render()"><span style="font-size:18px">⊕</span>إدخال نقلة</button>
       <button type="button" class="${state.tab==='list'?'active':''}" onclick="state.tab='list';render()">${pCnt?`<span class="nav-bdg">${pCnt}</span>`:''}<span style="font-size:18px">☰</span>السجل</button>
       <button type="button" class="${state.tab==='summary'?'active':''}" onclick="state.tab='summary';render()"><span style="font-size:18px">▤</span>الملخص</button>
-      <button type="button" class="${state.tab==='settings'?'active':''}" onclick="state.tab='settings';render()"><span style="font-size:18px">⚙</span>الإعدادات</button>
+      <button type="button" class="${state.tab==='settings'?'active':''}" onclick="state.tab='settings';render();loadDuty()"><span style="font-size:18px">⚙</span>الإعدادات</button>
     </nav>
 
     ${state.certModal ? renderCertModal() : ''}
@@ -1560,11 +1704,12 @@ async function doLogin(e) {
   if (!r.ok) { toast(r.error || 'بيانات الدخول غير صحيحة', 'err'); return; }
   state.user = { ...r.user, session: r.session };
   state.users = r.users;
+  state.duty = null;
   state.allowSubcontractorDelete = r.subDel;
   if (r.user.role === 'viewer') state.tab = 'summary';
   saveState();
-  toast('أهلاً ' + r.user.name, 'ok');
   render();
+  greet();
   runSync(true);
 }
 function pickImg(inp) {
@@ -1598,6 +1743,7 @@ function submitEntry(e) {
     wb, wa, fleet: state.draftFleet, emp: state.user.name,
     img: state.draftPhoto, status: 'pending'
   });
+  popup(`✅ تم حفظ النقلة<br>كرت <bdi>${esc(state.draftCard.trim())}</bdi><br>الصافي <bdi class="ltr">${fmtN(wa - wb)}</bdi> كغم${state.offlineSim || !navigator.onLine ? '<br><small>بانتظار الإرسال</small>' : ''}`, 2200);
   recalc(state.activeSheet);
   state.draftTruck=''; state.draftCard=''; state.draftDriver=''; state.draftWB=''; state.draftWA=''; state.draftFleet=''; state.draftPhoto='';
   saveState();
@@ -1605,7 +1751,6 @@ function submitEntry(e) {
     toast('تم حفظ النقلة بدون نت — ستُرسل فور عودة الإشارة', 'warn');
     render();
   } else {
-    toast(`تم الحفظ — جاري قفل الشيت والمزامنة`, 'ok');
     render();
     runSync();
   }
@@ -1785,32 +1930,15 @@ function exportAuditCsv() {
 }
 setInterval(() => { const el = document.getElementById('live-clk'); if (el) el.textContent = clockNow(); }, 1000);
 render();
+greet();
 runSync(true);
-// كل 15 ثانية سؤال خفيف "تغير إشي؟"، ومزامنة كاملة عند التغيير أو كل 3 دقائق
-let lastVer = '', lastFull = Date.now(), checking = false;
-async function checkChanges() {
-  if (checking || document.hidden || !state.user || state.offlineSim) return;
-  checking = true;
-  try {
-    let v = lastVer;
-    try {
-      const r = await userCall('user_ver');
-      if (r.auth === false) { authLost(); return; }
-      if (r.ok) v = r.v;
-    } catch {}
-    const age = Date.now() - lastFull;
-    const waiting = (state.outbox || []).length || Object.values(state.entries || {}).some(l => l.some(e => e.status === 'pending'));
-    if (v !== lastVer || age >= 180000 || (waiting && age >= 60000)) {
-      lastFull = Date.now();
-      const before = state.lastSyncAt;
-      await runSync(true, state.activeSheet);
-      if (state.lastSyncAt !== before) lastVer = v;
-    }
-  } finally { checking = false; }
-}
-setInterval(checkChanges, 15000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkChanges(); });
-window.addEventListener('online', () => runSync(true));
+// ما في مزامنة دورية: عند الفتح، وبعد الإدخال/التعديل/الحذف، وزر ↻
+const hasPending = () => pendingCount() || state.outbox.length;
+setInterval(() => { if (!document.hidden && hasPending()) runSync(true); }, 30000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - (state.lastSyncMs || 0) > 10 * 60000) runSync(true);
+});
+window.addEventListener('online', () => { if (hasPending()) runSync(true); });
 </script>
 </body>
 </html>
