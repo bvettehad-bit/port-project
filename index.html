@@ -782,7 +782,7 @@ function renderCertModal() {
     </div>`;
 }
 
-async function compressDataUrl(dataUrl, maxWidth = 1600, quality = 0.8) {
+async function compressDataUrl(dataUrl, maxWidth = 1280, quality = 0.7) {
   if (!dataUrl || dataUrl.startsWith('data:image/svg+xml')) return dataUrl;
   return new Promise(resolve => {
     const img = new Image();
@@ -1177,6 +1177,7 @@ function renderSummary() {
 function renderMyAttendance() {
   const isAdmin = state.user.role !== 'subcontractor'; // الأدمن والفيور يشوفوا الكل
   const all = state.duty || [];
+  const brief = state.user.role === 'viewer'; // الفيور: أيام وساعات وتواريخ فقط
   const sum = list => list.reduce((a, d) => ({ days: a.days + 1, hours: a.hours + d.hours, trips: a.trips + d.trips, tons: round3(a.tons + d.tons) }), { days: 0, hours: 0, trips: 0, tons: 0 });
   const kpis = t => `<div class="kpi-grid">
       <div class="kpi"><span class="kpi-lbl">أيام الدوام</span><span class="kpi-val ltr">${t.days}</span></div>
@@ -1184,7 +1185,8 @@ function renderMyAttendance() {
       <div class="kpi"><span class="kpi-lbl">النقلات</span><span class="kpi-val ltr">${t.trips}</span></div>
       <div class="kpi"><span class="kpi-lbl">الأطنان</span><span class="kpi-val ltr">${fmtT(t.tons)}</span></div>
     </div>`;
-  const days = list => list.map(d => `
+  const days = list => list.map(d => brief ? `
+    <div class="log-item" style="display:flex;justify-content:space-between;font-weight:800"><bdi class="ltr">${d.date}</bdi><span><bdi>${d.hours}</bdi> ساعة</span></div>` : `
     <div class="log-item">
       <div style="display:flex;justify-content:space-between;font-weight:800"><bdi class="ltr">${d.date}</bdi><span><bdi>${d.hours}</bdi> ساعة</span></div>
       <div style="display:flex;justify-content:space-between;font-weight:700"><span><bdi>${d.trips}</bdi> نقلة</span><span><bdi class="ltr">${fmtT(d.tons)}</bdi> طن</span></div>
@@ -1200,7 +1202,7 @@ function renderMyAttendance() {
       const own = all.filter(d => d.emp === n), t = sum(own), open = state.dutyOpen === n;
       return `<button type="button" class="btn-out" style="margin-bottom:8px;padding:9px 11px;text-align:right" onclick="toggleDuty(${i})">
           <div style="display:flex;justify-content:space-between;font-weight:800"><span>${n}</span><span>${open ? '▲' : '▼'}</span></div>
-          <div style="color:var(--text-muted);font-size:13px"><bdi>${t.days}</bdi> يوم • <bdi>${t.hours}</bdi> ساعة • <bdi>${t.trips}</bdi> نقلة • <bdi class="ltr">${fmtT(t.tons)}</bdi> طن</div>
+          <div style="color:var(--text-muted);font-size:13px"><bdi>${t.days}</bdi> يوم • <bdi>${t.hours}</bdi> ساعة${brief ? '' : ` • <bdi>${t.trips}</bdi> نقلة • <bdi class="ltr">${fmtT(t.tons)}</bdi> طن`}</div>
         </button>${open ? days(own) : ''}`;
     }).join('');
   }
