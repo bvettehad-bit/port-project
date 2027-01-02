@@ -1175,7 +1175,7 @@ function renderSummary() {
 }
 
 function renderMyAttendance() {
-  const isAdmin = state.user.role === 'admin';
+  const isAdmin = state.user.role !== 'subcontractor'; // الأدمن والفيور يشوفوا الكل
   const all = state.duty || [];
   const sum = list => list.reduce((a, d) => ({ days: a.days + 1, hours: a.hours + d.hours, trips: a.trips + d.trips, tons: round3(a.tons + d.tons) }), { days: 0, hours: 0, trips: 0, tons: 0 });
   const kpis = t => `<div class="kpi-grid">
